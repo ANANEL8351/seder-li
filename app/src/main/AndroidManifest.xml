@@ -6,6 +6,8 @@
     <!-- only to check if there is a newer version; photos never leave the phone -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- lets the app update itself (the phone still asks the user to tap "Update") -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:label="סדר לי"
         android:icon="@mipmap/ic_launcher"

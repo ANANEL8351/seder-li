@@ -451,6 +451,66 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // In-app update: download the new apk and hand it to the system installer as an update of
+    // this same app (same signature), so everything stays. The phone shows one "Update" dialog.
+    private var updReceiver: android.content.BroadcastReceiver? = null
+    private fun selfUpdate() = net.execute {
+        try {
+            val pi = packageManager.packageInstaller
+            val params = android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+            params.setAppPackageName(packageName)
+            val sid = pi.createSession(params)
+            val session = pi.openSession(sid)
+            val c = URL("https://github.com/ANANEL8351/seder-li/releases/latest/download/seder-li.apk").openConnection() as HttpURLConnection
+            c.instanceFollowRedirects = true
+            c.connectTimeout = 15000
+            c.readTimeout = 30000
+            val total = c.contentLengthLong
+            c.inputStream.use { inp ->
+                session.openWrite("seder-li.apk", 0, if (total > 0) total else -1).use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var got = 0L; var last = -1
+                    while (true) {
+                        val n = inp.read(buf); if (n < 0) break
+                        out.write(buf, 0, n); got += n
+                        if (total > 0) { val p = (got * 100 / total).toInt(); if (p != last) { last = p; js("onUpdProgress($p)") } }
+                    }
+                    session.fsync(out)
+                }
+            }
+            c.disconnect()
+            runOnUiThread {
+                val action = "$packageName.UPDATE_STATUS"
+                updReceiver?.let { try { unregisterReceiver(it) } catch (e: Exception) { } }
+                val rcv = object : android.content.BroadcastReceiver() {
+                    override fun onReceive(ctx: android.content.Context, i: Intent) {
+                        when (i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, -99)) {
+                            android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                                @Suppress("DEPRECATION")
+                                val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                                if (confirm != null) { confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(confirm) }
+                                js("onUpdAsk()")
+                            }
+                            android.content.pm.PackageInstaller.STATUS_SUCCESS -> js("onUpdDone(true)")
+                            else -> js("onUpdDone(false)")
+                        }
+                    }
+                }
+                updReceiver = rcv
+                val f = android.content.IntentFilter(action)
+                if (Build.VERSION.SDK_INT >= 33) registerReceiver(rcv, f, android.content.Context.RECEIVER_NOT_EXPORTED)
+                else registerReceiver(rcv, f)
+                val pend = android.app.PendingIntent.getBroadcast(this, sid,
+                    Intent(action).setPackage(packageName),
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_MUTABLE)
+                try { session.commit(pend.intentSender); session.close() }
+                catch (e: Exception) { js("onUpdDone(false)") }
+            }
+        } catch (e: Exception) {
+            js("onUpdDone(false)")
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun versionInfo(): String {
         val pi = packageManager.getPackageInfo(packageName, 0)
@@ -500,6 +560,7 @@ class MainActivity : ComponentActivity() {
         // updates
         @JavascriptInterface fun version(): String = versionInfo()
         @JavascriptInterface fun checkUpdate() { this@MainActivity.checkUpdate() }
+        @JavascriptInterface fun selfUpdate() { this@MainActivity.selfUpdate() }
         @JavascriptInterface fun openUrl(url: String) {
             runOnUiThread { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { } }
         }

@@ -36,14 +36,15 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .foot .row{display:flex;gap:10px}
 .foot .link{align-self:center;padding:4px}
 #home{overflow-y:auto;padding:0 18px 22px}
+#home>*{flex:none}
 .htop{display:flex;align-items:center;justify-content:space-between;padding-top:16px;min-height:52px}
 .logo{font-size:22px;font-weight:700}
 .pill{font-size:16px;color:var(--muted);background:var(--chip);padding:6px 12px;border-radius:99px;white-space:nowrap}
 .pill:empty{display:none}
 .upd{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 14px;margin-top:10px;box-shadow:var(--shadow)}
 .upd .grow{flex:1}
-#stage{position:relative;height:190px;margin-top:2px;touch-action:none}
-#stage .t{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:8px;object-fit:cover;background:var(--chip);border:1.5px solid #fffaf5;will-change:transform,opacity;pointer-events:none}
+#stage{position:relative;height:310px;margin-top:4px;touch-action:none}
+#stage .t{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:10px;object-fit:cover;background:var(--chip);border:1.5px solid #fffaf5;will-change:transform,opacity;pointer-events:none}
 .gauge{position:relative;width:220px;margin:0 auto}
 .gauge svg{display:block;width:220px;height:124px}
 .gauge .tr{fill:none;stroke:var(--chip);stroke-width:12;stroke-linecap:round}
@@ -60,7 +61,14 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .binl{text-align:center;color:var(--muted);margin-top:6px}
 .binl:empty{display:none}
 .binl button{color:var(--acc);font-weight:700}
-.mainbtn{margin-top:18px;padding:19px;font-size:20px}
+.sect{font-size:20px;margin:22px 2px 10px}
+.sect:empty{display:none}
+.cat{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:10px}
+.cat .ic{width:44px;height:44px;border-radius:50%;background:var(--chip);color:var(--acc);display:grid;place-items:center;flex:none}
+.cat .grow{flex:1;min-width:0}
+.cat b{display:block;font-size:18px}
+.cat small{display:block;color:var(--muted);font-size:16px;margin-top:2px}
+.cat .sz{font-weight:700;color:var(--acc);white-space:nowrap}
 .twin{display:flex;gap:10px;margin-top:12px}
 .tcard{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
 .tcard .ic{color:var(--acc)}
@@ -242,10 +250,10 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <div class="htop"><span class="logo" id="hello">סדר לי</span><span class="pill" id="pill"></span></div>
   <div class="upd" id="updRow" hidden><span class="grow">יש גרסה חדשה של סדר לי</span><button class="link" id="updBtn">עדכן</button></div>
   <div id="stage"></div>
-  <div class="gauge" id="gHome"></div>
   <p class="free" id="freeLine"></p>
   <p class="binl" id="binLine"></p>
-  <button class="btn mainbtn" id="goGuide">נקה לי</button>
+  <h3 class="sect" id="catTitle">במה נטפל?</h3>
+  <div id="cats"></div>
   <div class="twin">
     <button class="tcard" id="goSort"><span class="ic" data-i="folder"></span><b>סדר לאלבומים</b><small id="sortSub">משפחה, טיולים ועוד</small></button>
     <button class="tcard" id="goMore"><span class="ic" data-i="more"></span><b>עוד</b><small>קטגוריות, הפח, הגדרות</small></button>
@@ -471,7 +479,7 @@ if(MOCK){
     remind:()=>S.remind,setRemind(b){S.remind=b},canNotify:()=>true,askNotify(){setTimeout(()=>onNotif(true),200)},
     setZoom(p){document.body.style.zoom=p/100},
     version:()=>JSON.stringify({code:3,name:'3.0.3'}),checkUpdate(){setTimeout(()=>onUpdate(9),300)},
-    openUrl(u){toast('פותח: '+u)},share(){},play(id){toast('מנגן סרטון '+id)},
+    openUrl(u){toast('פותח: '+u)},selfUpdate(){let p=0;const t=setInterval(()=>{p+=20;onUpdProgress(p);if(p>=100){clearInterval(t);onUpdAsk();toast('כאן הטלפון שואל: לעדכן?')}},200)},share(){},play(id){toast('מנגן סרטון '+id)},
     compress(j){const a=JSON.parse(j);let k=0,p=0;const res=[];const tm=setInterval(()=>{p+=.25;onCompressProgress(k,a.length,Math.min(100,Math.round(p*100)));
       if(p>=1){const f=fake[a[k]-1];const nf=Object.assign({},f,{id:fake.length+1,n:f.n.replace('.mp4','-מכווץ.mp4'),s:Math.round(f.s*.2)});fake.push(nf);res.push({id:f.id,nid:nf.id,b:f.s,a:nf.s});k++;p=0;
         if(k>=a.length){clearInterval(tm);onCompressed(res)}}},120)},
@@ -720,7 +728,7 @@ function frame(now){
     const ca=Math.cos(angY),sa=Math.sin(angY),ct=Math.cos(angX),st=Math.sin(angX);
     for(const t of tiles){let x=t.x*ca+t.z*sa,z=-t.x*sa+t.z*ca;const y=t.y*ct-z*st;z=t.y*st+z*ct;
       const d=(z+1)/2,s=.45+.6*d,b=Math.max(0,Math.min(1,(now-t.born)/900));
-      t.el.style.transform='translate('+(cx+x*R0-16)+'px,'+(cy+y*R0-16)+'px) scale('+s*(0.6+.4*b)+')';
+      t.el.style.transform='translate('+(cx+x*R0-23)+'px,'+(cy+y*R0-23)+'px) scale('+s*(0.6+.4*b)+')';
       t.el.style.opacity=(.18+.82*d*d)*b;t.el.style.zIndex=Math.round(d*100)}
   }
   requestAnimationFrame(frame);
@@ -730,7 +738,6 @@ function showHome(){
   $('#perm').hidden=true;$('#onb').hidden=true;$('#home').hidden=false;
   const name=store.get('name');$('#hello').textContent=name?'שלום, '+name:'סדר לי';
   const sg=suggestSize(),stg=storage();
-  if(stg&&stg.total)setGauge($('#gHome'),(stg.total-stg.free)/stg.total,'הטלפון מלא');
   if(!items.length)$('#freeLine').textContent='לא מצאתי תמונות בטלפון';
   else if(!sg.n)$('#freeLine').textContent=analyzing?'אני לומד את הגלריה…':'הגלריה שלך נקייה';
   else $('#freeLine').innerHTML='אפשר לפנות <b>'+fmtSize(sg.s)+'</b>';
@@ -739,11 +746,17 @@ function showHome(){
   const bg=$('#binGo');if(bg)bg.onclick=openBin;
   const sorted=items.filter(sortedAlbum).length;
   $('#sortSub').textContent=sorted?fmt(sorted)+' כבר מסודרות':'משפחה, טיולים ועוד';
-  $('#goGuide').disabled=$('#goSort').disabled=!items.length;
+  $('#goSort').disabled=!items.length;renderCats();
   $('#pill').textContent=analyzing?'לומד '+pct+'%':saved>0?'פינית '+fmtSize(saved):'';
   $('#homeNote').textContent=analyzing?'אני לומד את הגלריה בתוך הטלפון. אפשר כבר להתחיל, והצעות נוספות יופיעו תוך כדי.':'הכל קורה בתוך הטלפון. שום תמונה לא יוצאת ממנו.';
   $('#updRow').hidden=!(update>VER.code);
   if(!tiles.length||tiles.stale){const pool=items.filter(i=>!i.v);const ids=shuffle(pool.slice(0,600)).slice(0,50).map(i=>i.id);makeTiles(ids.length?ids:Array(50).fill(0))}
+}
+// home: one card per folder, biggest first. Tap = open just that folder
+function renderCats(){
+  const st=catStats(),list=CAT.filter(c=>st[c.k]).sort((a,b)=>st[b.k].b-st[a.k].b);
+  $('#catTitle').textContent=list.length?'במה נטפל?':'';
+  $('#cats').innerHTML=list.map(c=>'<button class="cat" data-k="'+c.k+'"><span class="ic">'+svg(c.i)+'</span><span class="grow"><b>'+c.n+'</b><small>'+fmt(st[c.k].n)+(c.k==='bigvid'||c.k==='shortvid'?' סרטונים':' פריטים')+'</small></span><span class="sz">'+fmtSize(st[c.k].b)+'</span></button>').join('');
 }
 
 /* ================= selection shared by "clean me" and the categories ================= */
@@ -821,7 +834,7 @@ function cShow(keepPos){
   else{if(!keepPos){CL.swIdx=0;CL.hist=[]}renderSwipe()}
   cFoot();
 }
-function openClean(){initSel();CL.filter='all';cChips();analyzingBanner($('#cBanner'));openPage('clean');setTimeout(()=>cShow(false),20)}
+function openClean(k){initSel();CL.filter=k||'all';cChips();analyzingBanner($('#cBanner'));openPage('clean');setTimeout(()=>cShow(false),20)}
 $('#cSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;CL.view=b.dataset.v;[...$('#cSeg').children].forEach(x=>x.classList.toggle('on',x===b));cShow(false)};
 
 /* stacks by month */
@@ -922,7 +935,7 @@ function renderMore(){
   $('#ver').innerHTML='גרסה '+(VER.name||'')+'<br>הכל קורה בתוך הטלפון. שום תמונה לא יוצאת ממנו.';
 }
 $('#goMore').onclick=()=>{renderMore();openPage('more')};
-$('#mCats').onclick=()=>openClean();
+$('#mCats').onclick=()=>openClean('all');
 $('#mBin').onclick=()=>openBin();
 $('#mZoom').onclick=()=>{const on=!(+store.get('zoom')>100);store.set('zoom',on?125:100);Android.setZoom(on?125:100);renderMore()};
 $('#mRemind').onclick=()=>{const on=!$('#mRemind .sw').classList.contains('on');setRemind(on,()=>renderMore())};
@@ -936,7 +949,12 @@ $('#mHow').onclick=()=>{goHome();showOnb(true)};
 window.onUpdate=n=>{update=n||0;if(n)store.set('updAt',Date.now());
   if(window._manualUpd){window._manualUpd=0;if(!n)toast('לא הצלחתי לבדוק. אולי אין אינטרנט.');else if(n>VER.code)askUpdate();else toast('יש לך את הגרסה הכי חדשה.')}
   if(!stack.length&&!$('#home').hidden)$('#updRow').hidden=!(update>VER.code)};
-function askUpdate(){sheet('יש גרסה חדשה','הקובץ יורד, ואחר כך לוחצים עליו ועל "עדכן". התמונות, האלבומים והפח נשארים כמו שהם.','הורד את הגרסה החדשה',()=>Android.openUrl('https://github.com/ANANEL8351/seder-li/releases/latest/download/seder-li.apk'))}
+function askUpdate(){sheet('יש גרסה חדשה','זה רק עדכון: התמונות, האלבומים והפח נשארים כמו שהם. בסוף הטלפון ישאל "לעדכן?" – לוחצים עדכן.','עדכן עכשיו',startUpdate)}
+function startUpdate(){$('#prT').textContent='מוריד את העדכון';$('#prP').textContent='זה לוקח בערך דקה. אפשר להשאיר את הטלפון.';$('#prBar').style.width='0';$('#prStop').hidden=true;$('#prog').hidden=false;
+  try{Android.selfUpdate()}catch(e){$('#prog').hidden=true;Android.openUrl('https://github.com/ANANEL8351/seder-li/releases/latest/download/seder-li.apk')}}
+window.onUpdProgress=p=>{$('#prBar').style.width=p+'%'};
+window.onUpdAsk=()=>{$('#prog').hidden=true;$('#prStop').hidden=false};
+window.onUpdDone=ok=>{$('#prog').hidden=true;$('#prStop').hidden=false;if(!ok)toast('העדכון לא הושלם. אפשר לנסות שוב מ"עוד".',5000)};
 $('#updBtn').onclick=askUpdate;
 
 /* ================= first-time welcome ================= */
@@ -1105,7 +1123,7 @@ window.goBack=()=>{
 
 /* ================= start ================= */
 $('#permBtn').onclick=()=>Android.requestPermission();
-$('#goGuide').onclick=()=>{haptic();openGuide()};
+$('#cats').onclick=e=>{const b=e.target.closest('.cat');if(b){haptic();openClean(b.dataset.k)}};
 $('#goSort').onclick=()=>{haptic();openSort()};
 window.onPermission=ok=>{if(ok)begin();else{$('#permNo').hidden=false}};
 let lastHome=0;
