@@ -34,7 +34,7 @@ class ScanWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
             h.timeInMillis = cal.timeInMillis
             val m = h.get(android.icu.util.Calendar.MONTH)
             val d = h.get(android.icu.util.Calendar.DAY_OF_MONTH)
-            (m == android.icu.util.HebrewCalendar.TISHREI && d in listOf(1, 2, 10, 15, 22)) ||
+            (m == android.icu.util.HebrewCalendar.TISHRI && d in listOf(1, 2, 10, 15, 22)) ||
                 (m == android.icu.util.HebrewCalendar.NISAN && d in listOf(15, 21)) ||
                 (m == android.icu.util.HebrewCalendar.SIVAN && d == 6)
         } catch (e: Exception) { false }
