@@ -2,7 +2,6 @@ package com.hananel.sederli
 
 import android.Manifest
 import android.app.Activity
-import android.content.ClipboardManager
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
@@ -15,8 +14,6 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
 import android.provider.MediaStore
-import android.provider.Settings
-import android.util.Base64
 import android.util.Size
 import android.view.HapticFeedbackConstants
 import android.webkit.JavascriptInterface
@@ -41,10 +38,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.KeyFactory
-import java.security.MessageDigest
-import java.security.Signature
-import java.security.spec.X509EncodedKeySpec
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -148,44 +141,6 @@ class MainActivity : ComponentActivity() {
         pendingKind = kind
         pendingData = data
         runOnUiThread { senderLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build()) }
-    }
-
-    // ---------- personal activation code ----------
-    private val pubKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElb59e+ze2782Tib9ZGmBAf6QDwEFHeWHlPuQ6+g/CwXv6h5cw1iqcIctZHPuBgBmeUAJbtWZmWUCFZIwvObmwg=="
-
-    private fun deviceShort(): String {
-        val aid = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "none"
-        val h = MessageDigest.getInstance("SHA-256").digest("sederli:$aid".toByteArray(Charsets.UTF_8))
-        val al = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-        return (0 until 6).map { al[(h[it].toInt() and 0xff) % 32] }.joinToString("")
-    }
-
-    private fun der(raw: ByteArray): ByteArray {
-        fun int(b: ByteArray): ByteArray {
-            var i = 0
-            while (i < b.size - 1 && b[i] == 0.toByte()) i++
-            val t = b.copyOfRange(i, b.size)
-            return if (t[0].toInt() and 0x80 != 0) byteArrayOf(0) + t else t
-        }
-        val r = int(raw.copyOfRange(0, 32))
-        val s = int(raw.copyOfRange(32, 64))
-        val body = byteArrayOf(2, r.size.toByte()) + r + byteArrayOf(2, s.size.toByte()) + s
-        return byteArrayOf(0x30, body.size.toByte()) + body
-    }
-
-    private fun verify(code: String): String? = try {
-        val clean = code.trim().replace(Regex("\\s"), "").replace('+', '-').replace('/', '_').trimEnd('=')
-        val raw = Base64.decode(clean, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
-        val n = raw[0].toInt() and 0xff
-        val name = String(raw, 1, n, Charsets.UTF_8)
-        val sig = raw.copyOfRange(1 + n, 1 + n + 64)
-        val pub = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(Base64.decode(pubKey, Base64.DEFAULT)))
-        val s = Signature.getInstance("SHA256withECDSA")
-        s.initVerify(pub)
-        s.update("SEDERLI|${deviceShort()}|$name".toByteArray(Charsets.UTF_8))
-        if (s.verify(der(sig))) name else null
-    } catch (e: Exception) {
-        null
     }
 
     // ---------- thumbnails ----------
@@ -522,21 +477,6 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun storage(): String {
             val s = StatFs(Environment.getDataDirectory().path)
             return JSONObject().put("total", s.totalBytes).put("free", s.availableBytes).toString()
-        }
-        // activation
-        @JavascriptInterface fun deviceId(): String = deviceShort()
-        @JavascriptInterface fun activation(): String = verify(prefs().getString("code", "") ?: "") ?: ""
-        @JavascriptInterface fun activate(code: String): String {
-            val name = verify(code) ?: return ""
-            prefs().edit().putString("code", code.trim()).apply()
-            return name
-        }
-        @JavascriptInterface fun paste() {
-            runOnUiThread {
-                val cm = getSystemService(ClipboardManager::class.java)
-                val t = try { cm?.primaryClip?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: "" } catch (e: Exception) { "" }
-                web.evaluateJavascript("onPaste(${JSONObject.quote(t)})", null)
-            }
         }
         @JavascriptInterface fun share(text: String) {
             runOnUiThread {

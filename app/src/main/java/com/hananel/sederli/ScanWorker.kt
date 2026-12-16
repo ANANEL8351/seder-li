@@ -43,7 +43,6 @@ class ScanWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
         val p = applicationContext.getSharedPreferences("s", Context.MODE_PRIVATE)
         if (!p.getBoolean("remind", true)) return Result.success()
-        if ((p.getString("code", "") ?: "").isEmpty()) return Result.success()
         val now = Calendar.getInstance()
         val hour = now.get(Calendar.HOUR_OF_DAY)
         if (now.get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY || hour < 9 || hour >= 13) return Result.success()

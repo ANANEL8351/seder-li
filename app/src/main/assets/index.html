@@ -7,54 +7,93 @@
 <style>
 @font-face{font-family:Rubik;src:url(fonts/Rubik-Regular.ttf);font-weight:400}
 @font-face{font-family:Rubik;src:url(fonts/Rubik-Bold.ttf);font-weight:700}
-:root{--bg:#f7f1ea;--ink:#2a1f19;--muted:#8d7b70;--card:#fffaf5;--chip:#efe5db;--acc:#c75a3c;--del:#b83d2b;--delbg:#f6e1da;--line:#e8ddd2;
+:root{--bg:#f7f1ea;--ink:#2a1f19;--muted:#8d7b70;--card:#fffaf5;--chip:#efe5db;--acc:#c75a3c;--del:#b83d2b;--line:#e8ddd2;
  --shadow:0 1px 2px rgba(80,40,20,.06),0 8px 22px rgba(80,40,20,.06)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 [hidden]{display:none!important}
 body{font-family:Rubik,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
-button{font-family:inherit;font-size:16px;color:inherit;background:none;border:0;cursor:pointer}
+button,input{font-family:inherit;font-size:16px;color:inherit;background:none;border:0;cursor:pointer}
 svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .scr{position:fixed;top:0;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
 .page{z-index:5;transform:translateX(-100%);transition:transform .32s cubic-bezier(.3,1,.4,1);visibility:hidden}
 .page.on{transform:none;visibility:visible}
-/* top bar */
-.bar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;min-height:62px}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;min-height:62px;flex:none}
 .back{width:40px;height:40px;border-radius:50%;background:var(--chip);display:grid;place-items:center;flex:none}
 .bar h2{font-size:22px;font-weight:700;line-height:1.15}
 .bar p{font-size:16px;color:var(--muted);margin-top:2px}
 .bar .grow{flex:1;min-width:0}
-/* buttons */
-.btn{display:block;width:100%;padding:16px;border-radius:18px;font-size:18px;font-weight:700;background:var(--acc);color:#fff;box-shadow:0 8px 20px rgba(199,90,60,.22);transition:transform .12s,opacity .2s}
+.step{font-size:16px;color:var(--acc);font-weight:700}
+.btn{display:block;width:100%;padding:16px;border-radius:18px;font-size:18px;font-weight:700;background:var(--acc);color:#fff;box-shadow:0 8px 20px rgba(199,90,60,.22);transition:transform .12s,opacity .2s;text-align:center}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.4;box-shadow:none}
 .btn.soft{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .btn.line{background:transparent;color:var(--acc);box-shadow:none;border:1.5px solid var(--line)}
+.btn.warn{background:transparent;color:var(--del);box-shadow:none;border:1.5px solid var(--line)}
+.btn.small{padding:12px;font-size:16px}
 .link{color:var(--acc);font-weight:700;padding:8px 4px}
-.foot{padding:10px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(247,241,234,0),var(--bg) 30%)}
-/* home */
-#home{overflow-y:auto;padding:0 18px 26px}
-.htop{display:flex;align-items:center;justify-content:space-between;padding-top:18px;min-height:56px}
+.foot{padding:10px 16px calc(16px + env(safe-area-inset-bottom));flex:none;display:flex;flex-direction:column;gap:8px}
+.foot .row{display:flex;gap:10px}
+.foot .link{align-self:center;padding:4px}
+#home{overflow-y:auto;padding:0 18px 22px}
+.htop{display:flex;align-items:center;justify-content:space-between;padding-top:16px;min-height:52px}
 .logo{font-size:22px;font-weight:700}
 .pill{font-size:16px;color:var(--muted);background:var(--chip);padding:6px 12px;border-radius:99px;white-space:nowrap}
 .pill:empty{display:none}
-#stage{position:relative;height:270px;margin-top:6px;touch-action:none}
-#stage .t{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:9px;object-fit:cover;background:var(--chip);border:1.5px solid #fffaf5;will-change:transform,opacity;pointer-events:none}
-#stage .floor{position:absolute;left:50%;bottom:6px;width:170px;height:22px;margin-left:-85px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,60,30,.16),rgba(120,60,30,0))}
-.big{text-align:center;margin-top:4px}
-.big b{display:block;font-size:40px;font-weight:700;color:var(--acc);line-height:1.1}
-.big span{display:block;font-size:17px;color:var(--muted);margin-top:6px;line-height:1.4}
-.acts{display:flex;flex-direction:column;gap:12px;margin-top:22px}
-.acard{display:flex;align-items:center;gap:14px;text-align:right;width:100%;background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
-.acard .ic{width:46px;height:46px;border-radius:14px;background:var(--chip);color:var(--acc);display:grid;place-items:center;flex:none}
-.acard.main{background:var(--acc);color:#fff;box-shadow:0 10px 24px rgba(199,90,60,.25)}
-.acard.main .ic{background:rgba(255,255,255,.18);color:#fff}
-.acard b{display:block;font-size:19px}
-.acard small{display:block;font-size:16px;opacity:.8;margin-top:2px}
-.acard:disabled{opacity:.5}
-.note{font-size:16px;color:var(--muted);text-align:center;line-height:1.5;margin-top:16px}
+.upd{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 14px;margin-top:10px;box-shadow:var(--shadow)}
+.upd .grow{flex:1}
+#stage{position:relative;height:190px;margin-top:2px;touch-action:none}
+#stage .t{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:8px;object-fit:cover;background:var(--chip);border:1.5px solid #fffaf5;will-change:transform,opacity;pointer-events:none}
+.gauge{position:relative;width:220px;margin:0 auto}
+.gauge svg{display:block;width:220px;height:124px}
+.gauge .tr{fill:none;stroke:var(--chip);stroke-width:12;stroke-linecap:round}
+.gauge .vl{fill:none;stroke:var(--acc);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray 1.6s cubic-bezier(.3,1,.4,1)}
+.gauge .nd{stroke:var(--ink);stroke-width:3;stroke-linecap:round;transition:transform 1.6s cubic-bezier(.3,1,.4,1);transform-origin:110px 112px}
+.gauge .pv{fill:var(--ink)}
+.gauge .tk{fill:var(--muted);font-family:Rubik,sans-serif;font-size:13px}
+.gnum{text-align:center;margin-top:2px}
+.gnum b{font-size:34px;line-height:1}
+.gnum span{display:block;color:var(--muted);margin-top:4px}
+.gnum span:empty{display:none}
+.free{text-align:center;margin-top:10px;font-size:18px}
+.free b{color:var(--acc)}
+.binl{text-align:center;color:var(--muted);margin-top:6px}
+.binl:empty{display:none}
+.binl button{color:var(--acc);font-weight:700}
+.mainbtn{margin-top:18px;padding:19px;font-size:20px}
+.twin{display:flex;gap:10px;margin-top:12px}
+.tcard{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.tcard .ic{color:var(--acc)}
+.tcard b{font-size:17px}
+.tcard small{font-size:16px;color:var(--muted)}
+.tcard:disabled{opacity:.5}
+.note{font-size:16px;color:var(--muted);text-align:center;line-height:1.5;margin-top:14px}
 .note:empty{display:none}
-/* chips */
+#onb{padding:0 24px}
+.slides{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:transform .35s,opacity .35s}
+.bigic{width:92px;height:92px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);color:var(--acc);display:grid;place-items:center;margin-bottom:24px}
+.bigic svg{width:42px;height:42px;stroke-width:1.6}
+.slide h3{font-size:26px;line-height:1.25}
+.slide p{font-size:18px;color:var(--muted);line-height:1.5;margin-top:12px;max-width:320px}
+.field{width:100%;max-width:320px;margin-top:22px;text-align:right}
+.field label{display:block;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:18px;cursor:text;user-select:text;-webkit-user-select:text}
+.dots{display:flex;justify-content:center;gap:8px;padding:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc);width:22px;border-radius:99px}
+.rows{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.r{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;text-align:right;border-bottom:1px solid var(--line)}
+.r:last-child{border-bottom:0}
+.r .ic{color:var(--acc)}
+.r .grow{flex:1;min-width:0}
+.r small{display:block;color:var(--muted);font-size:16px;margin-top:2px}
+.r .chev{color:var(--muted)}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:right .2s}
+.sw.on{background:var(--acc)}
+.sw.on::after{right:23px}
+.ver{text-align:center;color:var(--muted);margin:6px 0 20px;line-height:1.5}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;flex:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:9px 14px;border-radius:99px;background:var(--chip);font-size:16px;white-space:nowrap}
@@ -65,35 +104,38 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .banner{margin:0 16px 8px;padding:10px 14px;border-radius:14px;background:var(--card);color:var(--muted);font-size:16px;line-height:1.4;flex:none}
 .banner:empty{display:none}
 .body{position:relative;flex:1;min-height:0}
-/* gallery grid (virtual) */
 .ghost{position:absolute;top:0;bottom:0;left:0;right:0}
 .gsc{position:absolute;top:0;bottom:0;left:0;right:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .gsp{position:relative;width:100%}
 .grow-r,.ghead{position:absolute;left:0;right:0}
-.ghead{display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--bg)}
-.ghead b{font-size:17px}
-.ghead span{color:var(--muted);font-weight:400;font-size:16px}
-.ghead button{color:var(--acc);font-weight:700;padding:8px 0}
+.ghead{padding:0 14px;background:var(--bg);display:flex;flex-direction:column;justify-content:center}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px}
+.hrow b{font-size:17px}
+.hrow span{color:var(--muted);font-weight:400;font-size:16px}
+.hrow button{color:var(--acc);font-weight:700;padding:8px 0;flex:none}
+.ghead p{color:var(--muted);font-size:16px;line-height:1.35;margin-top:-6px;padding-bottom:8px}
 .stick{position:absolute;top:0;left:0;right:0;z-index:2;pointer-events:none}
 .stick .ghead{position:static;pointer-events:auto;box-shadow:0 6px 10px -8px rgba(80,40,20,.25)}
 .cell{position:absolute;top:0;overflow:hidden;background:var(--chip)}
 .cell img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .cell .ck{position:absolute;top:5px;left:5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.18);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .cell .ck svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
-.cell.on .ck{background:var(--del)}
 .cell.on .ck svg{opacity:1}
+.del .cell.on .ck{background:var(--del)}
 .del .cell.on img{opacity:.62}
-.del .cell.on::after{content:'';position:absolute;top:0;bottom:0;left:0;right:0;border:2.5px solid var(--del);pointer-events:none}
+.del .cell.on::after,.pick .cell.on::after{content:'';position:absolute;top:0;bottom:0;left:0;right:0;border:2.5px solid var(--del);pointer-events:none}
+.pick .cell.on .ck{background:var(--acc)}
+.pick .cell.on::after{border-color:var(--acc)}
 .keep .cell:not(.on) img{opacity:.35}
 .keep .cell.on .ck{background:var(--acc)}
 .cell .rs{position:absolute;bottom:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(30,20,15,.55);color:#fff;display:grid;place-items:center}
 .cell .rs svg{width:15px;height:15px;stroke-width:2.2}
 .cell .kp{position:absolute;bottom:4px;right:4px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;padding:2px 8px;border-radius:99px}
 .cell .du{position:absolute;bottom:4px;left:4px;color:#fff;font-size:15px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.cell .sz{position:absolute;top:6px;right:6px;color:#fff;font-size:15px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .cell .fav{position:absolute;top:6px;right:6px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .cell .fav svg{width:18px;height:18px;fill:#fff;stroke:#fff}
 .empty{position:absolute;top:0;left:0;right:0;text-align:center;padding:70px 30px;color:var(--muted);font-size:17px;line-height:1.5}
-/* stacks */
 .list{position:absolute;top:0;bottom:0;left:0;right:0;overflow-y:auto;padding:4px 16px 20px}
 .mstack{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
 .mstack h4{font-size:18px}
@@ -103,7 +145,10 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .strip img{flex:none;width:68px;height:68px;border-radius:10px;object-fit:cover;background:var(--chip)}
 .mrow{display:flex;gap:10px}
 .mrow .btn{padding:12px;font-size:16px;box-shadow:none}
-/* swipe */
+.sumrow{display:flex;justify-content:space-between;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.sumrow span{color:var(--muted)}
+.sumtot{display:flex;justify-content:space-between;padding:16px 2px;font-size:19px;font-weight:700}
+.sumtot b{color:var(--acc)}
 .swp{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;padding:6px 20px 8px}
 .swc{position:relative;flex:1;width:100%;min-height:0}
 .card{position:absolute;top:0;bottom:0;left:0;right:0;border-radius:24px;overflow:hidden;background:var(--chip);box-shadow:0 14px 34px rgba(80,40,20,.18);touch-action:none}
@@ -114,10 +159,10 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .card .tag.k{right:18px;color:#3d6b4a;border-color:#3d6b4a}
 .card .tag.d{left:18px;color:var(--del);border-color:var(--del)}
 .card.under{transform:scale(.95) translateY(10px);opacity:.7}
-.swb{display:flex;gap:12px;width:100%;margin-top:12px}
+.swb{display:flex;gap:10px;width:100%;margin-top:10px}
 .swb .btn{padding:14px;font-size:17px}
+.swb .btn.und{flex:0 0 64px;padding:0;display:grid;place-items:center}
 .swn{color:var(--muted);margin-top:8px;min-height:22px}
-/* albums */
 .alb{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:var(--card);border-radius:18px;padding:10px;box-shadow:var(--shadow);margin-bottom:10px}
 .mos{width:74px;height:74px;border-radius:12px;overflow:hidden;display:flex;flex-wrap:wrap;flex:none;background:var(--chip)}
 .mos img{width:37px;height:37px;object-fit:cover;display:block}
@@ -128,7 +173,9 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .alb .chev{color:var(--muted)}
 .undo{display:flex;align-items:center;gap:12px;background:var(--chip);border-radius:16px;padding:12px 14px;margin-bottom:12px;line-height:1.35}
 .undo .grow{flex:1}
-/* viewer */
+#done .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 24px;text-align:center}
+#done h3{font-size:30px;color:var(--acc);margin-top:18px}
+#done p{color:var(--muted);font-size:17px;line-height:1.5;margin-top:10px;max-width:330px}
 .viewer{position:fixed;top:0;bottom:0;left:0;right:0;z-index:30;background:#1d1612;display:none;flex-direction:column;color:#fff}
 .viewer.on{display:flex}
 .vtop{display:flex;align-items:center;gap:12px;padding:14px 16px}
@@ -143,7 +190,6 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .vbot{display:flex;gap:10px;padding:12px 16px calc(18px + env(safe-area-inset-bottom))}
 .vbot .btn{padding:14px;font-size:17px}
 .vbot .btn.soft{background:rgba(255,255,255,.12);color:#fff}
-/* sheet */
 .veil{position:fixed;top:0;bottom:0;left:0;right:0;z-index:20;background:rgba(42,31,25,.4);opacity:0;pointer-events:none;transition:opacity .25s}
 .veil.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.3,1.1,.4,1);max-height:88%;overflow-y:auto}
@@ -154,18 +200,38 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .sheet .chip{border:1.5px solid var(--line);background:var(--card)}
 .sheet .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sheet .btn+.btn{margin-top:10px}
+.prog{position:fixed;top:0;bottom:0;left:0;right:0;z-index:25;background:rgba(247,241,234,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.prog h3{font-size:22px}
+.prog p{color:var(--muted);margin-top:8px;line-height:1.5}
+.pbar{width:100%;max-width:300px;height:10px;border-radius:99px;background:var(--chip);margin:22px 0;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .4s}
+.prog .btn{max-width:300px}
 .toast{position:fixed;bottom:96px;left:50%;z-index:40;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:16px;text-align:center;width:min(90%,440px);line-height:1.4;transition:all .3s;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 </style>
 </head>
 <body>
 
+<!-- first-time welcome -->
+<div class="scr" id="onb" hidden>
+  <div class="slides" id="slides">
+    <div class="slide"><span class="bigic" data-i="sparkle"></span><h3>מפנה מקום בטלפון<br>ומסדר את התמונות</h3><p>מוצאת כפולות, תמונות מטושטשות, צילומי מסך ישנים ותמונות מוואטסאפ, ומסדרת את השאר לאלבומים.</p></div>
+    <div class="slide"><span class="bigic" data-i="shield"></span><h3>שום דבר לא נמחק<br>בלי אישור שלך</h3><p>כל מחיקה מאשרים פעמיים: באפליקציה, ואחר כך בחלון של הטלפון. הכל קורה בתוך הטלפון, ושום תמונה לא יוצאת ממנו.</p></div>
+    <div class="slide"><span class="bigic" data-i="restore"></span><h3>טעית? אפשר להחזיר</h3><p>מה שנמחק נשאר 30 יום בפח, ומחזירים אותו בלחיצה.</p>
+      <div class="field"><label for="nameIn">איך לקרוא לך? (לא חובה)</label><input id="nameIn" maxlength="20" autocomplete="off"></div>
+      <div class="rows" style="width:100%;max-width:320px;margin-top:14px"><button class="r" id="onbRemind"><span class="ic" data-i="bell"></span><span class="grow">תזכורת פעם בחודש<small>ביום ראשון בבוקר, אף פעם לא בשבת</small></span><span class="sw on"></span></button></div>
+    </div>
+  </div>
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+  <div class="foot"><button class="btn" id="onbNext">הבא</button></div>
+</div>
+
 <!-- permission -->
 <div class="scr" id="perm" hidden>
-  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px;text-align:center">
-    <div class="logo" style="font-size:30px">סדר לי</div>
-    <p class="note" style="font-size:18px">כדי לסדר ולפנות מקום, אני צריך לראות את התמונות.</p>
-    <p class="note">הכל קורה בתוך הטלפון. שום תמונה לא יוצאת ממנו, ושום דבר לא נמחק בלי אישור כפול שלך.</p>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 26px;text-align:center">
+    <span class="bigic" data-i="image"></span>
+    <h3 style="font-size:24px">צריך לראות את התמונות</h3>
+    <p class="note" style="font-size:18px">כדי לסדר ולפנות מקום, הטלפון ישאל אותך אם לתת גישה לתמונות ולסרטונים.</p>
     <p class="note" id="permNo" hidden>בלי גישה אי אפשר להתחיל. אפשר ללחוץ שוב ולאשר.</p>
   </div>
   <div class="foot"><button class="btn" id="permBtn">אפשר גישה לתמונות</button></div>
@@ -173,19 +239,31 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 
 <!-- home -->
 <div class="scr" id="home" hidden>
-  <div class="htop"><span class="logo">סדר לי</span><span class="pill" id="pill"></span></div>
-  <div id="stage"><div class="floor"></div></div>
-  <div class="big"><b id="bigN">&nbsp;</b><span id="bigT"></span></div>
-  <div class="acts">
-    <button class="acard main" id="goClean"><span class="ic" data-i="trash"></span><span><b>פנה מקום</b><small id="cleanSub">עוברים יחד על מה שמיותר</small></span></button>
-    <button class="acard" id="goSort"><span class="ic" data-i="folder"></span><span><b>סדר לאלבומים</b><small id="sortSub">משפחה, טיולים, מסמכים ועוד</small></span></button>
+  <div class="htop"><span class="logo" id="hello">סדר לי</span><span class="pill" id="pill"></span></div>
+  <div class="upd" id="updRow" hidden><span class="grow">יש גרסה חדשה של סדר לי</span><button class="link" id="updBtn">עדכן</button></div>
+  <div id="stage"></div>
+  <div class="gauge" id="gHome"></div>
+  <p class="free" id="freeLine"></p>
+  <p class="binl" id="binLine"></p>
+  <button class="btn mainbtn" id="goGuide">נקה לי</button>
+  <div class="twin">
+    <button class="tcard" id="goSort"><span class="ic" data-i="folder"></span><b>סדר לאלבומים</b><small id="sortSub">משפחה, טיולים ועוד</small></button>
+    <button class="tcard" id="goMore"><span class="ic" data-i="more"></span><b>עוד</b><small>קטגוריות, הפח, הגדרות</small></button>
   </div>
   <p class="note" id="homeNote"></p>
 </div>
 
-<!-- clean -->
+<!-- "clean me": step by step -->
+<div class="scr page" id="guide">
+  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><span class="step" id="gStep"></span><h2 id="gTitle"></h2><p id="gSub"></p></div></div>
+  <p class="banner" id="gBanner"></p>
+  <div class="body"><div class="ghost" id="gGrid"></div><div class="list" id="gSum" hidden></div></div>
+  <div class="foot" id="gFoot"></div>
+</div>
+
+<!-- all categories -->
 <div class="scr page" id="clean">
-  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2>פנה מקום</h2><p id="cleanHint">מסומן = יעבור לפח. נגיעה מבטלת</p></div></div>
+  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2>כל הקטגוריות</h2><p id="cleanHint">מסומן = יעבור לפח. נגיעה מבטלת</p></div></div>
   <div class="chips" id="cChips"></div>
   <div class="seg" id="cSeg"><button data-v="grid" class="on">רשת</button><button data-v="stacks">לפי חודש</button><button data-v="swipe">אחת אחת</button></div>
   <p class="banner" id="cBanner"></p>
@@ -195,15 +273,42 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
     <div class="swp" id="cSwipe" hidden>
       <div class="swc" id="swc"></div>
       <p class="swn" id="swn"></p>
-      <div class="swb"><button class="btn soft" id="swKeep">השאר</button><button class="btn line" id="swDel">לפח</button></div>
+      <div class="swb"><button class="btn soft" id="swKeep">השאר</button><button class="btn soft und" id="swUndo" aria-label="חזור" data-i="undo"></button><button class="btn line" id="swDel">לפח</button></div>
     </div>
   </div>
-  <div class="foot"><button class="btn" id="cGo"></button></div>
+  <div class="foot" id="cFoot"></div>
+</div>
+
+<!-- more -->
+<div class="scr page" id="more">
+  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2>עוד</h2></div></div>
+  <div class="body"><div class="list">
+    <div class="rows">
+      <button class="r" id="mCats"><span class="ic" data-i="grid"></span><span class="grow">כל הקטגוריות<small>כפולות, וואטסאפ, סרטונים ועוד</small></span><span class="chev" data-i="chev"></span></button>
+      <button class="r" id="mBin"><span class="ic" data-i="trash"></span><span class="grow">הפח של סדר לי<small id="mBinSub">מה שנמחק, ואפשר להחזיר</small></span><span class="chev" data-i="chev"></span></button>
+    </div>
+    <div class="rows">
+      <button class="r" id="mZoom"><span class="ic" data-i="text"></span><span class="grow">טקסט גדול</span><span class="sw"></span></button>
+      <button class="r" id="mRemind"><span class="ic" data-i="bell"></span><span class="grow">תזכורת פעם בחודש<small>ביום ראשון בבוקר, אף פעם לא בשבת</small></span><span class="sw"></span></button>
+    </div>
+    <div class="rows">
+      <button class="r" id="mUpd"><span class="ic" data-i="refresh"></span><span class="grow">בדוק אם יש גרסה חדשה</span></button>
+      <button class="r" id="mHow"><span class="ic" data-i="info"></span><span class="grow">איך זה עובד</span></button>
+    </div>
+    <p class="ver" id="ver"></p>
+  </div></div>
+</div>
+
+<!-- trash bin -->
+<div class="scr page" id="bin">
+  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2>הפח של סדר לי</h2><p id="binSub">נגיעה מסמנת. אפשר להחזיר עד 30 יום</p></div></div>
+  <div class="body"><div class="ghost" id="bGrid"></div></div>
+  <div class="foot"><div class="row"><button class="btn" id="bRestore"></button><button class="btn warn" id="bPurge"></button></div></div>
 </div>
 
 <!-- albums -->
 <div class="scr page" id="sort">
-  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2>סדר לאלבומים</h2><p id="sortHint">לחיצה על אלבום מראה מה יש בו</p></div></div>
+  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2>סדר לאלבומים</h2><p>לחיצה על אלבום מראה מה יש בו</p></div></div>
   <p class="banner" id="sBanner"></p>
   <div class="body"><div class="list" id="albums"></div></div>
   <div class="foot"><button class="btn" id="sGo">שמור את האלבומים בגלריה</button></div>
@@ -216,6 +321,12 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <div class="foot"><button class="btn" id="aGo"></button></div>
 </div>
 
+<!-- after cleaning -->
+<div class="scr page" id="done">
+  <div class="mid"><div class="gauge" id="gDone"></div><h3 id="dBig"></h3><p id="dText"></p></div>
+  <div class="foot"><button class="btn" id="dHome">חזרה לבית</button><button class="btn line" id="dPurge">רוצה את המקום כבר עכשיו</button></div>
+</div>
+
 <div class="viewer" id="viewer">
   <div class="vtop"><button class="back" id="vClose" aria-label="סגור" data-i="close"></button><div class="grow"><b id="vWhy"></b><small id="vWhen"></small></div></div>
   <div class="vimg" id="vImg"></div>
@@ -223,6 +334,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 </div>
 <div class="veil" id="veil"></div>
 <div class="sheet" id="sheet"><h3 id="shT"></h3><p id="shP"></p><div class="chips" id="shC"></div><button class="btn" id="shYes"></button><button class="btn soft" id="shNo">ביטול</button></div>
+<div class="prog" id="prog" hidden><h3 id="prT"></h3><p id="prP"></p><div class="pbar"><i id="prBar"></i></div><button class="btn line" id="prStop">עצור</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -234,32 +346,46 @@ const ICON={
  back:'<path d="M9 5l7 7-7 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="M15 5l-7 7 7 7"/>',
  trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
- check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/>',
  burst:'<rect x="3" y="7" width="12" height="12" rx="2"/><path d="M7 4h11a2 2 0 0 1 2 2v11"/>',
+ layers:'<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/>',
  blur:'<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>',
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  pocket:'<path d="M5 4h14v9a7 7 0 0 1-14 0z"/><path d="M9 4v4h6V4"/>',
  phone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
  chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
  video:'<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
- heart:'<path d="M12 21s-7.5-4.6-9.3-9.4C1.5 8.4 3.6 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.4 4.3 6.6C19.5 16.4 12 21 12 21z"/>'
+ heart:'<path d="M12 21s-7.5-4.6-9.3-9.4C1.5 8.4 3.6 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.4 4.3 6.6C19.5 16.4 12 21 12 21z"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+ restore:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+ sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+ text:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+ refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>'
 };
 const svg=(k,c)=>'<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24">'+ICON[k]+'</svg>';
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
 
 /* ---------- tuning (may need adjusting after real-phone feedback) ---------- */
-const T={blur:30,dark:38,bright:232,uniform:12,accDark:16,bigVid:80e6,shortVid:2500,oldShot:30,waOld:30,dupDist:4,dupWin:20*60e3,burstGap:4000,burstDist:18};
+const T={blur:30,dark:38,bright:232,uniform:12,accDark:16,bigVid:80e6,shortVid:2500,oldShot:30,appsOld:30,greetOld:7,recent:7,
+ dupDist:4,dupWin:20*60e3,burstGap:4000,burstDist:18,seriesDist:10,seriesMin:6,seriesNew:14};
 
-/* ---------- labels → albums ---------- */
+/* ---------- labels ---------- */
 const W=s=>new Set(s.split(','));
 const L={
  selfie:W('selfie'),
  kids:W('baby,child,toddler,infant,stroller,toy,crib,playground'),
  closeup:W('selfie,smile,baby,beard,eyelash,lipstick,moustache,skin,hair,child,toddler,face,eyebrow'),
- people:W('smile,person,people,team,dude,skin,lipstick,hug,beard,eyelash,hair,moustache,face,girl,boy,woman,man,family,fun,muscle,sitting,standing,crowd,bride,groom'),
+ people:W('smile,person,people,team,dude,skin,lipstick,hug,beard,eyelash,hair,moustache,face,girl,boy,woman,man,family,fun,muscle,sitting,standing,crowd,bride,groom,baby,child,toddler,selfie'),
+ important:W("passport,id card,identity document,ticket,boarding pass,document,receipt,invoice,credit card,business card,driver's license,license,certificate,paper money,money,check"),
  receipt:W('receipt,paper money,money,credit card,invoice,bill,cash'),
  docs:W('paper,poster,menu,newspaper,document,text,font,handwriting,passport,ticket,book,whiteboard,blackboard,brochure,calendar,envelope,notebook,letter,id card,business card,printing'),
  water:W('beach,sea,ocean,swimming pool,pool,wave,surfboard,swimwear,shore,sand,lake,river,waterfall,boat,marina,harbor,pier,surfing,water'),
@@ -268,8 +394,9 @@ const L={
  events:W('party,wedding,balloon,fireworks,christmas,concert,stage,musical instrument,dance,event,celebration,gift,candle,flag,graduation,costume,carnival,veil,birthday,confetti,synagogue'),
  trips:W('skyscraper,monument,tower,bridge,airplane,building,statue,church,temple,castle,ferris wheel,cathedral,palace,lighthouse,road,hotel,resort,airport,train,mosque,fountain,city,landmark,ruins,vacation,camping,tent,ski,leisure,bench,amusement park'),
  nature:W('sky,mountain,sunset,desert,forest,cliff,island,canyon,glacier,rainbow,cloud,garden,flower,tree,snow,park,hill,valley,field,plant,nature,outdoor,grass,leaf,moon'),
- greet:W('poster,font,text,flower,cartoon,illustration,art,pattern,rose,heart,petal,bouquet,paper,handwriting,comics,flag')
+ greet:W('poster,font,text,flower,cartoon,illustration,art,pattern,rose,heart,petal,bouquet,handwriting,comics,flag')
 };
+const IMPORTANT_NAME=/passport|דרכון|boarding|ticket|כרטיס|תעודה|ת\.ז|invoice|חשבונית|קבלה|receipt|visa|ויזה/i;
 const ALB=[
  {k:'people',n:'משפחה ואנשים'},{k:'selfie',n:'סלפי'},{k:'kids',n:'ילדים ותינוקות'},
  {k:'trips',n:'טיולים'},{k:'nature',n:'טבע ונופים'},{k:'water',n:'ים ובריכה'},
@@ -278,63 +405,84 @@ const ALB=[
  {k:'shot_chat',n:'צילומי מסך - שיחות'},{k:'shot_map',n:'צילומי מסך - מפות'},{k:'shot_web',n:'צילומי מסך - אתרים'},{k:'shot_shop',n:'צילומי מסך - קניות'},{k:'shot',n:'צילומי מסך - אחר'},
  {k:'video',n:'סרטונים'},{k:'wa',n:'מוואטסאפ'},{k:'other',n:'שונות'}];
 const ALBN={};ALB.forEach(a=>ALBN[a.k]=a.n);
-const SHOT={chat:/whatsapp|telegram|messag|mms|orca|facebook\.katana|instagram|signal|viber|\.sms|mms|dialer|incallui/i,
+// screenshot file names carry the app (Xiaomi: com.whatsapp, Samsung: _WhatsApp)
+const SHOT={chat:/whatsapp|telegram|messag|mms|orca|messenger|instagram|signal|viber|\.sms|dialer|incallui/i,
  map:/maps|waze|moovit|gett|uber|yango|citymapper|navigation/i,
- web:/chrome|browser|sbrowser|mozilla|firefox|opera|edge|duckduckgo|searchbox|googlequicksearch/i,
- shop:/shein|aliexpress|amazon|ebay|temu|shopping|ksp|zara|asos|wish|etsy|ikea|walmart/i};
+ web:/chrome|browser|sbrowser|internet|mozilla|firefox|opera|edge|duckduckgo|searchbox|googlequicksearch/i,
+ shop:/shein|aliexpress|amazon|ebay|temu|shopping|ksp|zara|asos|wish|etsy|ikea|walmart|booking|airbnb/i};
 const SHOTN={chat:'שיחה',map:'מפה',web:'אתר',shop:'קניות',other:''};
+// apps whose saved photos pile up
+const APPS=[{re:/whatsapp|-WA\d+/i,n:'מוואטסאפ'},{re:/telegram/i,n:'מטלגרם'},{re:/facebook|messenger/i,n:'מפייסבוק'},{re:/instagram/i,n:'מאינסטגרם'},{re:/^download/i,n:'מההורדות',path:1}];
+const AI_NAME=/chatgpt|dall[-_ ]?e|gemini|midjourney|ai[_ -]?image|generated|copilot|imagen/i;
+const AI_DIMS=new Set(['1024x1024','1024x1536','1536x1024','1024x1792','1792x1024']);
 
-/* ---------- cleanup reasons ---------- */
+/* ---------- cleanup categories ---------- */
 const CAT=[
- {k:'dup',n:'כפולות',i:'copy'},{k:'burst',n:'רצף',i:'burst'},{k:'blur',n:'מטושטשות',i:'blur'},
- {k:'acc',n:'בטעות',i:'pocket'},{k:'dark',n:'חשוכות',i:'moon'},{k:'bright',n:'בהירות מדי',i:'sun'},
- {k:'shot',n:'צילומי מסך ישנים',i:'phone'},{k:'wa',n:'ברכות וממים',i:'chat'},
- {k:'bigvid',n:'סרטונים כבדים',i:'video'},{k:'shortvid',n:'סרטונים קצרים',i:'clock'}];
+ {k:'dup',n:'כפולות',i:'copy'},{k:'burst',n:'צולמו ברצף',i:'burst'},{k:'series',n:'סדרות דומות',i:'layers'},
+ {k:'apps',n:'וואטסאפ ורשתות',i:'chat'},{k:'greet',n:'ברכות וממים',i:'gift'},
+ {k:'bigvid',n:'סרטונים כבדים',i:'video'},{k:'shortvid',n:'סרטונים קצרים',i:'clock'},
+ {k:'shot',n:'צילומי מסך ישנים',i:'phone'},{k:'blur',n:'מטושטשות',i:'blur'},
+ {k:'acc',n:'צולמו בטעות',i:'pocket'},{k:'dark',n:'חשוכות',i:'moon'},{k:'bright',n:'בהירות מדי',i:'sun'}];
 const CATI={};CAT.forEach(c=>CATI[c.k]=c);
 
 /* ---------- preview mode (on a computer, without the phone) ---------- */
 const MOCK=!window.Android;
 const PAL=[[214,196,178],[176,150,128],[129,148,140],[201,169,140],[160,170,180],[110,96,86],[225,210,196],[150,120,100],[190,160,120],[120,140,160]];
-function ph(seed,dark){const a=PAL[seed%10],b=PAL[(seed*7+3)%10],k=dark?.25:1,c=v=>Math.round(v*k);
+function ph(seed,dark,ai){const a=PAL[seed%10],b=PAL[(seed*7+3)%10],k=dark?.25:1,c=v=>Math.round(v*k);
+ if(ai)return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='100' height='150'><rect width='100' height='150' fill='rgb(${a[0]},${a[1]},${a[2]})'/><rect width='100' height='34' fill='#2a1f19'/><rect x='12' y='12' width='60' height='9' rx='3' fill='#f7f1ea'/><circle cx='50' cy='84' r='26' fill='rgb(${b[0]},${b[1]},${b[2]})'/><rect x='14' y='122' width='72' height='14' rx='7' fill='#c75a3c'/></svg>`);
  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='rgb(${c(a[0])},${c(a[1])},${c(a[2])})'/><path d='M0 ${55+seed%30} Q 50 ${30+seed%40} 100 ${60+seed%25} V100 H0z' fill='rgb(${c(b[0])},${c(b[1])},${c(b[2])})'/><circle cx='${20+seed*13%60}' cy='${18+seed%20}' r='${6+seed%9}' fill='rgba(255,250,240,${dark?.15:.7})'/></svg>`)}
-let mockDB=null;
 if(MOCK){
   const N=+(new URLSearchParams(location.search).get('n')||7000),now=Date.now(),fake=[],an={};
-  const LB=['Selfie','Smile','Beach','Food','Dog','Paper','Party','Sky','Cake','Building','Cat','Receipt','Mountain','Pizza','Table','Baby','Flower','Swimming pool','Poster','Person','Tree','Airplane','Sunset','Text'];
+  const LB=['Selfie','Smile','Beach','Food','Dog','Paper','Party','Sky','Cake','Building','Cat','Receipt','Mountain','Pizza','Table','Baby','Flower','Swimming pool','Poster','Person','Tree','Airplane','Sunset','Text','Passport'];
   const pk=['com.whatsapp','com.google.android.apps.maps','com.android.chrome','com.shein','com.miui.home','com.waze','com.instagram.android'];
   let t=now-2*36e5,seed=1,r=1;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
   for(let i=1;i<=N;i++){
     t-=rnd()<.3?1500+rnd()*2500:rnd()*5*36e5;
-    const v=rnd()<.06,shot=!v&&rnd()<.12,wa=!v&&!shot&&rnd()<.14,dup=!v&&rnd()<.04&&i>1;
+    const v=rnd()<.06,shot=!v&&rnd()<.12,ai=!v&&!shot&&rnd()<.06,wa=!shot&&!ai&&rnd()<.16,tg=!v&&!shot&&!ai&&!wa&&rnd()<.03,dl=!v&&!shot&&!ai&&!wa&&!tg&&rnd()<.02,dup=!v&&!ai&&rnd()<.04&&i>1;
     if(!dup)seed=i;
     const pkg=pk[i%pk.length],d=new Date(t),ds=d.toISOString().slice(0,19).replace(/[T:]/g,'-');
-    const n=shot?'Screenshot_'+ds+'_'+pkg+'.jpg':wa?'IMG-'+ds.slice(0,10).replace(/-/g,'')+'-WA'+(i%9999)+'.jpg':v?'VID_'+i+'.mp4':'IMG_'+i+'.jpg';
-    fake.push({id:i,v:v?1:0,n,s:v?(rnd()<.3?(90+rnd()*400)*1e6:(3+rnd()*40)*1e6):wa&&rnd()<.5?40e3+rnd()*80e3:(1+rnd()*4)*1e6,d:t,b:shot?'Screenshots':wa?'WhatsApp Images':'Camera',
-      p:shot?'Pictures/Screenshots/':wa?'Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/':'DCIM/Camera/',w:1080,h:1440,du:v?(rnd()<.2?500+rnd()*1800:4000+rnd()*90000):0,f:rnd()<.03?1:0,seed});
+    const n=shot?'Screenshot_'+ds+'_'+pkg+'.jpg':ai?'ChatGPT Image '+ds.slice(0,10)+'.png':wa?(v?'VID-':'IMG-')+ds.slice(0,10).replace(/-/g,'')+'-WA'+(i%9999)+(v?'.mp4':'.jpg'):v?'VID_'+i+'.mp4':'IMG_'+i+'.jpg';
+    const p=shot?'DCIM/Screenshots/':ai?'Pictures/ChatGPT/':wa?(v?'Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/':'Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/'):tg?'Pictures/Telegram/':dl?'Download/':'DCIM/Camera/';
+    fake.push({id:i,v:v?1:0,n,s:v?(wa?(2+rnd()*20)*1e6:rnd()<.3?(90+rnd()*400)*1e6:(3+rnd()*40)*1e6):wa&&rnd()<.4?40e3+rnd()*80e3:(1+rnd()*4)*1e6,d:t,b:'',p,w:ai?1024:1080,h:ai?1536:1440,
+      du:v?(rnd()<.15?500+rnd()*1800:4000+rnd()*90000):0,f:rnd()<.03?1:0,seed,ai});
     const lab=[LB[Math.floor(rnd()*LB.length)]];if(rnd()<.4)lab.push(LB[Math.floor(rnd()*LB.length)]);
     const q=rnd();
-    an[i]={id:i,h:dup?an[i-1].h:Math.floor(rnd()*1e15).toString(16).padStart(16,'0'),bl:q<.04?10:q<.06?400:200+rnd()*600,lu:q>.96?10:q>.93?28:q>.91?245:90+rnd()*100,sd:q>.97?6:40,l:wa&&rnd()<.5?['Poster','Font']:lab};
+    const aiH=('a5a5f0f00f0fa5a5').split('');if(ai){aiH[Math.floor(rnd()*16)]=Math.floor(rnd()*16).toString(16)}
+    an[i]={id:i,h:dup?an[i-1].h:ai?aiH.join(''):Math.floor(rnd()*1e15).toString(16).padStart(16,'0'),bl:q<.04?10:q<.06?400:200+rnd()*600,lu:q>.96?10:q>.93?28:q>.91?245:90+rnd()*100,sd:q>.97?6:40,l:ai?['Poster','Font']:wa&&rnd()<.5?['Poster','Font']:lab};
     if(dup&&fake[i-2])t=fake[i-2].d-800;
     fake[i-1].d=t;
   }
-  const moves={};
-  mockDB={fake,an};
+  const moves={},S={remind:true};
   window.Android={
     hasPermission:()=>store.get('mp')==='1',
     requestPermission(){store.set('mp','1');setTimeout(()=>onPermission(true),300)},
     scan:()=>JSON.stringify(fake.filter(f=>!f.gone)),
-    analyze(j){const ids=JSON.parse(j);let i=0;const tm=setInterval(()=>{const b=[];for(let k=0;k<250&&i<ids.length;k++,i++)b.push(an[ids[i]]);
+    analyze(j){const ids=JSON.parse(j);let i=0;const tm=setInterval(()=>{const b=[];for(let k=0;k<250&&i<ids.length;k++,i++)if(an[ids[i]])b.push(an[ids[i]]);
       onAnalyzed(b,i,ids.length);if(i>=ids.length){clearInterval(tm);onAnalyzeDone()}},30)},
     stop(){},haptic(){},
     moved:()=>JSON.stringify(moves),
-    move(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(x=>{const f=fake[x.id-1];if(!moves[x.id])moves[x.id]=f.p;f.p='Pictures/סדר לי/'+x.a+'/'});onMoved(true,a.length)},400)},
-    undoMove(j){const a=JSON.parse(j);setTimeout(()=>{const out=a.map(x=>{const f=fake[x.id-1];f.p=x.to.startsWith('Android/')?'Pictures/WhatsApp Images/':x.to;delete moves[x.id];return{id:x.id,p:f.p}});onUndone(true,out)},400)},
-    trash(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(id=>{fake[id-1].gone=1});onTrashed(true,a)},400)}};
+    move(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(x=>{const f=fake[x.id-1];if(!moves[x.id])moves[x.id]=f.p;f.p='Pictures/סדר לי/'+x.a+'/'});onMoved(true,a.length)},300)},
+    undoMove(j){const a=JSON.parse(j);setTimeout(()=>{const out=a.map(x=>{const f=fake[x.id-1];f.p=x.to.startsWith('Android/')?'Pictures/WhatsApp Images/':x.to;delete moves[x.id];return{id:x.id,p:f.p}});onUndone(true,out)},300)},
+    trash(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(id=>{fake[id-1].gone=1;fake[id-1].x=Date.now()+30*864e5});onTrashed(true,a)},300)},
+    restore(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(id=>{delete fake[id-1].gone});onRestored(true,a)},300)},
+    purge(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(id=>{fake[id-1].gone=2});onPurged(true,a)},300)},
+    trashed:()=>JSON.stringify(fake.filter(f=>f.gone===1).map(f=>({id:f.id,v:f.v,n:f.n,s:f.s,d:f.d,x:f.x,du:f.du}))),
+    storage(){const freed=fake.filter(f=>f.gone===2).reduce((a,f)=>a+f.s,0);return JSON.stringify({total:256e9,free:16e9+freed})},
+    remind:()=>S.remind,setRemind(b){S.remind=b},canNotify:()=>true,askNotify(){setTimeout(()=>onNotif(true),200)},
+    setZoom(p){document.body.style.zoom=p/100},
+    version:()=>JSON.stringify({code:3,name:'3.0.3'}),checkUpdate(){setTimeout(()=>onUpdate(9),300)},
+    openUrl(u){toast('פותח: '+u)},share(){},play(id){toast('מנגן סרטון '+id)},
+    compress(j){const a=JSON.parse(j);let k=0,p=0;const res=[];const tm=setInterval(()=>{p+=.25;onCompressProgress(k,a.length,Math.min(100,Math.round(p*100)));
+      if(p>=1){const f=fake[a[k]-1];const nf=Object.assign({},f,{id:fake.length+1,n:f.n.replace('.mp4','-מכווץ.mp4'),s:Math.round(f.s*.2)});fake.push(nf);res.push({id:f.id,nid:nf.id,b:f.s,a:nf.s});k++;p=0;
+        if(k>=a.length){clearInterval(tm);onCompressed(res)}}},120)},
+    cancelCompress(){}
+  };
 }
-const thumb=(id,big)=>MOCK?ph(byId[id]?byId[id].seed:id,AN[id]&&AN[id].lu<30):'https://appassets.androidplatform.net/thumb/'+id+(big?'-1080':'');
+const thumb=(id,big)=>{if(MOCK){const it=byId[id]||{};return ph(it.seed||id,AN[id]&&AN[id].lu<30,it.ai)}return 'https://appassets.androidplatform.net/thumb/'+id+(big?'-1080':'')};
 
 /* ---------- helpers ---------- */
 const fmt=n=>Number(n).toLocaleString('he-IL');
+const nItems=n=>n===1?'פריט אחד':fmt(n)+' פריטים';
 const fmtSize=b=>b>=1e9?(b/1e9).toFixed(1)+" ג'יגה":Math.max(1,Math.round(b/1e6))+' מגה';
 const fmtDur=ms=>{const s=Math.max(1,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const monthKey=d=>{const x=new Date(d);return x.getFullYear()*100+x.getMonth()};
@@ -344,18 +492,25 @@ const haptic=()=>{try{Android.haptic()}catch(e){}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let toastT;function toast(t,ms){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||3800)}
 const DAY=864e5;
-const isShot=i=>/screenshot|צילום מסך/i.test(i.p+i.n)||/צילומי מסך|screenshots/i.test(i.b);
+function ago(d){const days=(Date.now()-d)/DAY;if(days<45)return 'לפני חודש';const m=Math.round(days/30.4);
+  if(m<12)return m===2?'לפני חודשיים':'לפני '+m+' חודשים';const y=Math.floor(m/12);return y===1?'לפני שנה':y===2?'לפני שנתיים':'לפני '+y+' שנים'}
+const isShot=i=>/screenshot|צילום מסך|צילומי מסך/i.test(i.p+i.n+i.b);
+const isCamera=i=>/DCIM\/Camera/i.test(i.p);
+const appOf=i=>{for(const a of APPS){if(a.path?a.re.test(i.p):(a.re.test(i.p)||a.re.test(i.n)))return a.n}return null};
 const isWA=i=>/whatsapp/i.test(i.p+i.b)||/-WA\d+/.test(i.n);
 const sortedAlbum=i=>{const m=(i.p||'').match(/סדר לי\/([^/]+)/);return m?m[1]:null};
 const labels=id=>{const a=AN[id];return a&&a.l?a.l.map(x=>String(x).toLowerCase()):[]};
 const has=(ls,set)=>ls.some(l=>set.has(l));
 const shotType=i=>{for(const k in SHOT)if(SHOT[k].test(i.n))return k;const ls=labels(i.id);if(has(ls,L.food)||has(ls,L.receipt))return 'shop';return 'other'};
+const isImportant=i=>has(labels(i.id),L.important)||IMPORTANT_NAME.test(i.n);
 const kept=new Set(JSON.parse(store.get('kept')||'[]'));
 const saveKept=()=>store.set('kept',JSON.stringify([...kept].slice(-20000)));
+const binIds=new Set(JSON.parse(store.get('bin')||'[]'));
+const saveBin=()=>store.set('bin',JSON.stringify([...binIds].slice(-50000)));
 
 /* ---------- data ---------- */
-let items=[],byId={},AN={},ready=false,analyzing=false,pct=0,saved=+store.get('saved')||0,moved={};
-let albumOf={},R={},FAM={};   // R[id]={k,why,keep?,fam?}
+let items=[],byId={},AN={},ready=false,analyzing=false,pct=0,saved=+store.get('saved')||0,moved={},VER={code:0,name:''};
+let albumOf={},R={},FAM={};   // R[id]={k,why,pre,keep?,fam?}
 function hp(a){if(!a.hp)a.hp=[parseInt(a.h.slice(0,8),16)|0,parseInt(a.h.slice(8),16)|0];return a.hp}
 function pop32(x){x=x-((x>>>1)&0x55555555);x=(x&0x33333333)+((x>>>2)&0x33333333);return(((x+(x>>>4))&0x0F0F0F0F)*0x01010101)>>>24}
 const dist=(a,b)=>{const A=hp(a),B=hp(b);return pop32(A[0]^B[0])+pop32(A[1]^B[1])};
@@ -381,34 +536,52 @@ function albumFor(i){
   return 'other';
 }
 
+function UF(){const par={};const find=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+  return{add:x=>{if(par[x]===undefined)par[x]=x},find,uni:(a,b)=>{const ra=find(a),rb=find(b);if(ra!==rb)par[ra]=rb},
+    groups:ids=>{const g={};ids.forEach(id=>{const r=find(id);(g[r]=g[r]||[]).push(id)});return Object.values(g)}}}
+
 function compute(){
   albumOf={};items.forEach(i=>albumOf[i.id]=albumFor(i));
   R={};FAM={};const now=Date.now();
-  const imgs=items.filter(i=>!i.v&&AN[i.id]&&AN[i.id].h).sort((a,b)=>a.d-b.d);
-  // duplicates and near-duplicates (same picture within a short time, or identical anywhere)
-  const par={},find=x=>par[x]===x?x:(par[x]=find(par[x])),uni=(a,b)=>{par[find(a)]=find(b)};
-  imgs.forEach(i=>par[i.id]=i.id);
-  const byH={};imgs.forEach(i=>{const h=AN[i.id].h;if(h==='0000000000000000'||h==='ffffffffffffffff')return;if(byH[h])uni(i.id,byH[h]);else byH[h]=i.id});
+  const imp=new Set(items.filter(i=>!i.v&&isImportant(i)).map(i=>i.id));
+  const imgs=items.filter(i=>!i.v&&!imp.has(i.id)&&AN[i.id]&&AN[i.id].h).sort((a,b)=>a.d-b.d);
+  // 1. duplicates and near-duplicates
+  const uf=UF();imgs.forEach(i=>uf.add(i.id));
+  const byH={};imgs.forEach(i=>{const h=AN[i.id].h;if(h==='0000000000000000'||h==='ffffffffffffffff')return;if(byH[h])uf.uni(i.id,byH[h]);else byH[h]=i.id});
   for(let a=0;a<imgs.length;a++){const A=AN[imgs[a].id];
-    for(let b=a+1;b<imgs.length&&imgs[b].d-imgs[a].d<T.dupWin;b++)if(dist(A,AN[imgs[b].id])<=T.dupDist)uni(imgs[a].id,imgs[b].id)}
-  const fams={};imgs.forEach(i=>{const r=find(i.id);(fams[r]=fams[r]||[]).push(i)});
+    for(let b=a+1;b<imgs.length&&imgs[b].d-imgs[a].d<T.dupWin;b++)if(dist(A,AN[imgs[b].id])<=T.dupDist)uf.uni(imgs[a].id,imgs[b].id)}
   const used=new Set();
   const score=i=>(AN[i.id].bl||0)+(i.f==1?1e6:0)+i.s/1e5;
   const addFam=(list,k)=>{list.sort((x,y)=>score(y)-score(x));const fid='f'+list[0].id;FAM[fid]=list.map(i=>i.id);
-    list.forEach((i,n)=>{used.add(i.id);R[i.id]=n===0?{k,keep:1,fam:fid,why:'נשארת · הכי חדה מהקבוצה'}:{k,fam:fid,why:k==='dup'?'כפולה של תמונה אחרת':'צולמה ברצף · נשארת אחת'}})};
-  Object.values(fams).filter(f=>f.length>1).forEach(f=>addFam(f,'dup'));
-  // bursts: several shots seconds apart of roughly the same scene
+    list.forEach((i,n)=>{used.add(i.id);R[i.id]=n===0?{k,keep:1,fam:fid,why:'נשארת · הכי חדה מהקבוצה'}:{k,fam:fid,why:k==='dup'?'כפולה של תמונה אחרת':'צולמה ברצף · נשארת אחת',pre:true}})};
+  uf.groups(imgs.map(i=>i.id)).filter(f=>f.length>1).forEach(f=>addFam(f.map(id=>byId[id]),'dup'));
+  // 2. bursts: several shots seconds apart of roughly the same scene
   let run=[];const flush=()=>{if(run.length>1)addFam(run,'burst');run=[]};
   for(const i of imgs){if(used.has(i.id)){flush();continue}
     const p=run[run.length-1];
     if(p&&i.d-p.d<=T.burstGap&&dist(AN[p.id],AN[i.id])<=T.burstDist)run.push(i);else{flush();run=[i]}}
   flush();
-  const put=(i,k,why)=>{if(!R[i.id])R[i.id]={k,why}};
+  // 3. series: the same idea again and again (designs, deals, AI images)
+  const cands=imgs.filter(i=>!used.has(i.id)&&!isCamera(i)&&!isShot(i));
+  const su=UF();cands.forEach(i=>su.add(i.id));
+  const keyFirst={};
+  for(const i of cands){let key=null;if(AI_NAME.test(i.n))key='ai';else if(AI_DIMS.has(i.w+'x'+i.h))key='dim'+i.w+'x'+i.h;
+    if(key){if(keyFirst[key])su.uni(i.id,keyFirst[key]);else keyFirst[key]=i.id}}
+  const buckets={};cands.forEach(i=>{const k=i.h?Math.round(i.w/i.h*10):0;(buckets[k]=buckets[k]||[]).push(i)});
+  for(const b of Object.values(buckets)){const n=Math.min(b.length,2500);
+    for(let x=0;x<n;x++){const A=AN[b[x].id];for(let y=x+1;y<n;y++)if(dist(A,AN[b[y].id])<=T.seriesDist)su.uni(b[x].id,b[y].id)}}
+  for(const g of su.groups(cands.map(i=>i.id))){if(g.length<T.seriesMin)continue;
+    for(const id of g){const i=byId[id];used.add(id);const fresh=now-i.d<T.seriesNew*DAY;
+      R[id]={k:'series',why:'סדרה של '+fmt(g.length)+' תמונות דומות'+(fresh?' · חדשה, לא סימנתי':''),pre:!fresh}}}
+  // 4. everything else, one reason per item
+  const put=(i,k,why,pre)=>{if(!R[i.id])R[i.id]={k,why,pre:pre!==false}};
   for(const i of items){
-    if(R[i.id])continue;const a=AN[i.id];
+    if(R[i.id]||imp.has(i.id))continue;const a=AN[i.id],app=appOf(i);
     if(i.v){
+      if(/-מכווץ\./.test(i.n))continue;
       if(i.du>0&&i.du<T.shortVid)put(i,'shortvid','סרטון קצר בטעות · '+fmtDur(i.du)+' דק\'');
       else if(i.s>T.bigVid)put(i,'bigvid','סרטון כבד · '+fmtSize(i.s));
+      else if(app&&now-i.d>T.appsOld*DAY)put(i,'apps','סרטון '+app+' · '+ago(i.d));
       continue}
     if(a&&a.lu!=null){
       if(a.lu<T.accDark||(a.sd<T.uniform&&a.bl<60)){put(i,'acc','צילום בטעות · כנראה כיס או רצפה');continue}
@@ -416,99 +589,119 @@ function compute(){
       if(a.lu<T.dark){put(i,'dark','חשוכה מדי');continue}
       if(a.lu>T.bright){put(i,'bright','בהירה מדי, כמעט לבנה');continue}
     }else if(a&&a.bl!=null&&a.bl<T.blur){put(i,'blur','מטושטשת');continue}
-    if(isShot(i)&&now-i.d>T.oldShot*DAY){const t=shotType(i);put(i,'shot','צילום מסך ישן'+(SHOTN[t]?' · '+SHOTN[t]:''));continue}
-    if(isWA(i)&&now-i.d>T.waOld*DAY){const ls=labels(i.id);if((has(ls,L.greet)||i.s<150e3)&&!has(ls,L.people))put(i,'wa','ברכה או מם מוואטסאפ')}
+    if(isShot(i)&&now-i.d>T.oldShot*DAY){const t=shotType(i);put(i,'shot','צילום מסך '+ago(i.d)+(SHOTN[t]?' · '+SHOTN[t]:''));continue}
+    if(app){const ls=labels(i.id),ppl=has(ls,L.people);
+      if(now-i.d>T.greetOld*DAY&&(has(ls,L.greet)||i.s<150e3)&&!ppl){put(i,'greet','ברכה או מם '+app);continue}
+      if(now-i.d>T.appsOld*DAY){put(i,'apps',app+' · '+ago(i.d)+(ppl?' · יש בה אנשים, לא סימנתי':''),!ppl);continue}}
   }
+  // protection: favorites, close-ups of people and anything from the last week are never pre-marked
+  for(const id in R){const r=R[id],i=byId[id];if(!r.pre)continue;
+    if(i.f==1){r.pre=false;r.why+=' · מועדפת, לא סימנתי'}
+    else if(has(labels(+id),L.closeup)){r.pre=false;r.why+=' · יש בה אנשים, לא סימנתי'}
+    else if(now-i.d<T.recent*DAY){r.pre=false;r.why+=' · מהשבוע האחרון, לא סימנתי'}}
 }
-const isPre=id=>{const r=R[id],i=byId[id];return r&&!r.keep&&!kept.has(id)&&!protectedItem(i)};
-const suggestSize=()=>{let s=0,n=0;for(const id in R)if(isPre(+id)){s+=byId[id].s;n++}return{s,n}};
+const isPre=id=>{const r=R[id];return !!(r&&r.pre&&!r.keep&&!kept.has(id))};
+function catStats(){const s={};for(const id in R){if(!byId[id]||!isPre(+id))continue;const k=R[id].k;s[k]=s[k]||{n:0,b:0};s[k].n++;s[k].b+=byId[id].s}return s}
+const suggestSize=()=>{let s=0,n=0;for(const id in R)if(byId[id]&&isPre(+id)){s+=byId[id].s;n++}return{s,n}};
 
 /* ================= virtual gallery grid ================= */
+// groups: [{key,title,note?,ids}] – only the rows on screen exist in the page
 function Grid(host,o){
   const sc=document.createElement('div');sc.className='gsc';
   const sp=document.createElement('div');sp.className='gsp';sc.appendChild(sp);
   const st=document.createElement('div');st.className='stick';
   const em=document.createElement('div');em.className='empty';em.hidden=true;
   host.classList.add(o.kind);host.append(sc,st,em);
-  const g={cols:+store.get('cols')||4,ids:[],rows:[],live:new Map(),sc,months:[]};
-  const HH=50,GAP=2;let cell=90,curStick=-1;
+  const g={cols:+store.get('cols')||4,groups:[],rows:[],live:new Map(),sc,sel:new Set()};
+  const GAP=2;let cell=90,curStick=null;
+  const hh=gr=>gr.note?82:50;
   function build(){
     const Wd=sc.clientWidth||host.clientWidth||360;cell=(Wd-GAP*(g.cols-1))/g.cols;
-    // group by month (ids arrive newest first), then a header row + rows of `cols` squares
-    const months=[];let cur=null;
-    for(const id of g.ids){const it=byId[id];if(!it)continue;const mk=monthKey(it.d);
-      if(!cur||cur.mk!==mk){cur={mk,d:it.d,ids:[]};months.push(cur)}
-      cur.ids.push(id)}
     const out=[];let y=0;
-    for(const m of months){m.y=y;out.push({h:1,m,y,ht:HH});y+=HH;
-      for(let k=0;k<m.ids.length;k+=g.cols){out.push({m,ids:m.ids.slice(k,k+g.cols),y,ht:cell});y+=cell+GAP}
-      y+=6}
-    g.rows=out;g.months=months;sp.style.height=y+'px';
-    em.hidden=!!g.ids.length;em.textContent=o.empty||'';
+    for(const gr of g.groups){if(!gr.ids.length)continue;gr.y=y;out.push({h:1,gr,y,ht:hh(gr)});y+=hh(gr);
+      for(let k=0;k<gr.ids.length;k+=g.cols){out.push({gr,ids:gr.ids.slice(k,k+g.cols),y,ht:cell});y+=cell+GAP}
+      y+=8}
+    g.rows=out;sp.style.height=y+'px';em.hidden=g.groups.some(x=>x.ids.length);em.textContent=o.empty||'';
   }
-  function headHTML(m){const n=m.ids.filter(id=>g.sel.has(id)).length,all=n===m.ids.filter(id=>!(o.locked&&o.locked(id))).length;
-    return '<b>'+monthName(m.d)+' <span>· '+fmt(m.ids.length)+'</span></b><button data-m="'+m.mk+'">'+(all&&n?'נקה הכל':'סמן הכל')+'</button>'}
-  function cellHTML(id,k){const it=byId[id];
-    return '<img src="'+thumb(id)+'" alt="" decoding="async">'+(o.locked&&o.locked(id)?'':'<i class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>')+(o.badge?o.badge(id):'')+(it.v?'<span class="du">'+fmtDur(it.du||0)+'</span>':'')}
+  function headHTML(gr,short){const free=gr.ids.filter(id=>!(o.locked&&o.locked(id)));const n=free.filter(id=>g.sel.has(id)).length;
+    return '<div class="hrow"><b>'+gr.title+' <span>· '+fmt(gr.ids.length)+'</span></b>'+(free.length?'<button data-g="'+gr.key+'">'+(n&&n===free.length?'נקה הכל':'סמן הכל')+'</button>':'')+'</div>'+(gr.note&&!short?'<p>'+gr.note+'</p>':'')}
+  function cellHTML(id){const it=byId[id]||{};
+    return '<img src="'+thumb(id)+'" alt="" decoding="async" onerror="this.style.visibility=\'hidden\'">'+(o.locked&&o.locked(id)?'':'<i class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>')+(o.badge?o.badge(id):'')+(it.v?'<span class="du">'+fmtDur(it.du||0)+'</span>':'')}
   function makeRow(r){const el=document.createElement('div');
-    if(r.h){el.className='ghead';el.innerHTML=headHTML(r.m)}
+    if(r.h){el.className='ghead';el.innerHTML=headHTML(r.gr)}
     else{el.className='grow-r';r.ids.forEach((id,k)=>{const c=document.createElement('div');c.className='cell'+(g.sel.has(id)?' on':'');c.dataset.id=id;
-      c.style.cssText='right:'+(k*(cell+GAP))+'px;width:'+cell+'px;height:'+cell+'px';c.innerHTML=cellHTML(id,k);el.appendChild(c)})}
+      c.style.cssText='right:'+(k*(cell+GAP))+'px;width:'+cell+'px;height:'+cell+'px';c.innerHTML=cellHTML(id);el.appendChild(c)})}
     el.style.top=r.y+'px';el.style.height=r.ht+'px';return el}
   function first(y){let lo=0,hi=g.rows.length-1;while(lo<hi){const m=(lo+hi)>>1;if(g.rows[m].y+g.rows[m].ht<y)lo=m+1;else hi=m}return lo}
   function render(){
+    if(!g.rows.length){for(const el of g.live.values())el.remove();g.live.clear();st.hidden=true;return}
     const top=sc.scrollTop,h=sc.clientHeight||600,a=first(Math.max(0,top-500)),want=new Set();
     for(let k=a;k<g.rows.length&&g.rows[k].y<top+h+700;k++)want.add(k);
     for(const [k,el] of g.live)if(!want.has(k)){el.remove();g.live.delete(k)}
     for(const k of want)if(!g.live.has(k)){const el=makeRow(g.rows[k]);sp.appendChild(el);g.live.set(k,el)}
     const fr=g.rows[first(top+1)];
-    if(fr&&top>0){if(curStick!==fr.m.mk||st.dataset.dirty){curStick=fr.m.mk;st.innerHTML='<div class="ghead" style="height:'+HH+'px">'+headHTML(fr.m)+'</div>';delete st.dataset.dirty}st.hidden=false}
-    else{st.hidden=true;curStick=-1}
+    if(fr&&top>0&&!(fr.h&&top-fr.y<12)){if(curStick!==fr.gr||st.dataset.dirty){curStick=fr.gr;st.innerHTML='<div class="ghead">'+headHTML(fr.gr,true)+'</div>';delete st.dataset.dirty}st.hidden=false}
+    else{st.hidden=true;curStick=null}
   }
   let raf=0;sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})},{passive:true});
-  g.set=(ids,sel,keepPos)=>{
+  g.set=(groups,sel,keepPos)=>{
     let anchor=null,off=0;
     if(keepPos&&g.rows.length){const r=g.rows[first(sc.scrollTop+1)];if(r&&r.ids){anchor=r.ids[0];off=sc.scrollTop-r.y}}
-    g.ids=ids;g.sel=sel;for(const el of g.live.values())el.remove();g.live.clear();build();
+    g.groups=groups;g.sel=sel;for(const el of g.live.values())el.remove();g.live.clear();build();
     if(anchor!=null)g.scrollTo(anchor,off);else if(!keepPos)sc.scrollTop=0;
     st.dataset.dirty=1;render()};
-  g.scrollTo=(id,off)=>{const r=g.rows.find(r=>r.ids&&r.ids.includes(id));if(r)sc.scrollTop=r.y+(off||0)-(off==null?HH:0)};
-  g.scrollMonth=mk=>{const m=g.months.find(m=>m.mk===mk);if(m)sc.scrollTop=m.y};
-  g.refresh=()=>{for(const [k,el] of g.live){const r=g.rows[k];if(r.h)el.innerHTML=headHTML(r.m);else el.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on',g.sel.has(+c.dataset.id)))}st.dataset.dirty=1;render()};
-  g.setCols=n=>{n=Math.max(3,Math.min(5,n));if(n===g.cols)return;g.cols=n;store.set('cols',n);g.set(g.ids,g.sel,true);haptic()};
-  g.relayout=()=>g.set(g.ids,g.sel,true);
-  // taps, long press, month toggles
+  g.scrollTo=(id,off)=>{const r=g.rows.find(r=>r.ids&&r.ids.includes(id));if(r)sc.scrollTop=r.y+(off||0)};
+  g.scrollGroup=key=>{const gr=g.groups.find(x=>x.key===key);if(gr&&gr.y!=null)sc.scrollTop=gr.y+1};
+  g.refresh=()=>{for(const [k,el] of g.live){const r=g.rows[k];if(r.h)el.innerHTML=headHTML(r.gr);else el.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on',g.sel.has(+c.dataset.id)))}st.dataset.dirty=1;render()};
+  g.setCols=n=>{n=Math.max(3,Math.min(5,n));if(n===g.cols)return;g.cols=n;store.set('cols',n);g.set(g.groups,g.sel,true);haptic()};
+  g.relayout=()=>g.set(g.groups,g.sel,true);
   let lpT=0,lpFired=false,sx=0,sy=0,pinching=false;
   const toggle=id=>{if(o.locked&&o.locked(id))return;if(g.sel.has(id))g.sel.delete(id);else g.sel.add(id);o.onToggle&&o.onToggle(id,g.sel.has(id));g.refresh();o.onChange&&o.onChange()};
   g.toggle=toggle;
   host.addEventListener('click',e=>{
-    const b=e.target.closest('button[data-m]');
-    if(b){const m=g.months.find(m=>m.mk===+b.dataset.m);if(!m)return;const ids=m.ids.filter(id=>!(o.locked&&o.locked(id)));const all=ids.every(id=>g.sel.has(id));
+    const b=e.target.closest('button[data-g]');
+    if(b){const gr=g.groups.find(x=>x.key===b.dataset.g);if(!gr)return;const ids=gr.ids.filter(id=>!(o.locked&&o.locked(id)));const all=ids.every(id=>g.sel.has(id));
       ids.forEach(id=>{if(all)g.sel.delete(id);else g.sel.add(id);o.onToggle&&o.onToggle(id,!all)});g.refresh();o.onChange&&o.onChange();haptic();return}
     const c=e.target.closest('.cell');if(!c||lpFired)return;toggle(+c.dataset.id)});
+  // a tap that lands in the thin gap between squares goes to the nearest square
+  sc.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('grow-r')){const cs=[...e.target.children];let best=null,bd=1e9;
+    cs.forEach(c=>{const r=c.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(d<bd){bd=d;best=c}});if(best&&!lpFired)toggle(+best.dataset.id)}});
   sc.addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c||pinching)return;lpFired=false;sx=e.clientX;sy=e.clientY;
     clearTimeout(lpT);lpT=setTimeout(()=>{if(pinching)return;lpFired=true;haptic();o.onLong&&o.onLong(+c.dataset.id)},450)});
   sc.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)clearTimeout(lpT)});
   ['pointerup','pointercancel'].forEach(ev=>sc.addEventListener(ev,()=>clearTimeout(lpT)));
   sc.addEventListener('contextmenu',e=>e.preventDefault());
-  // pinch to change column count
+  // pinch to change the number of squares in a row
   let d0=0;const td=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
   sc.addEventListener('touchstart',e=>{if(e.touches.length===2){pinching=true;clearTimeout(lpT);d0=td(e)}},{passive:true});
   sc.addEventListener('touchmove',e=>{if(!pinching||e.touches.length!==2)return;e.preventDefault();const d=td(e);
     if(d/d0>1.28){g.setCols(g.cols-1);d0=d}else if(d/d0<.78){g.setCols(g.cols+1);d0=d}},{passive:false});
   sc.addEventListener('touchend',e=>{if(e.touches.length<2)setTimeout(()=>pinching=false,50)});
   sc.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();g.setCols(g.cols+(e.deltaY>0?1:-1))}},{passive:false});
-  addEventListener('resize',()=>{if(g.ids.length)g.relayout()});
+  addEventListener('resize',()=>{if(g.rows.length)g.relayout()});
   return g;
 }
+function byMonth(ids){const out=[];let cur=null;for(const id of ids){const mk=monthKey(byId[id].d);if(!cur||cur.mk!==mk){cur={key:'m'+mk,mk,title:monthName(byId[id].d),ids:[]};out.push(cur)}cur.ids.push(id)}return out}
 
-/* ================= screens ================= */
+/* ================= navigation ================= */
 const stack=[];
-function openPage(id){const el=$('#'+id);el.classList.add('on');stack.push(id)}
-function closePage(){const id=stack.pop();if(id)$('#'+id).classList.remove('on');if(!stack.length)showHome()}
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=closePage);
+function openPage(id){const el=$('#'+id);el.classList.add('on');if(stack[stack.length-1]!==id)stack.push(id)}
+function closePage(){const id=stack.pop();if(id)$('#'+id).classList.remove('on');if(!stack.length)showHome();else onReturn(stack[stack.length-1])}
+function goHome(){while(stack.length)$('#'+stack.pop()).classList.remove('on');showHome()}
+function onReturn(id){if(id==='more')renderMore();if(id==='sort')renderAlbums()}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>window.goBack());
 
-/* ---------- home + subtle sphere ---------- */
+/* ================= gauge ================= */
+function gaugeHTML(){return '<svg viewBox="0 0 220 124"><path class="tr" d="M20 112 A90 90 0 0 1 200 112"/><path class="vl" d="M20 112 A90 90 0 0 1 200 112" stroke-dasharray="0 999"/>'+
+  '<line class="nd" x1="110" y1="112" x2="110" y2="40"/><circle class="pv" cx="110" cy="112" r="7"/></svg><div class="gnum"><b></b><span></span></div>'}
+const ARC=Math.PI*90;
+function setGauge(el,p,label){if(!el.firstChild)el.innerHTML=gaugeHTML();p=Math.max(0,Math.min(1,p));
+  el.querySelector('.vl').setAttribute('stroke-dasharray',(ARC*p)+' 999');
+  el.querySelector('.nd').style.transform='rotate('+(-90+180*p)+'deg)';
+  el.querySelector('.gnum b').textContent=Math.round(p*100)+'%';el.querySelector('.gnum span').textContent=label}
+function storage(){try{return JSON.parse(Android.storage())}catch(e){return null}}
+
+/* ================= home ================= */
 const stage=$('#stage');let tiles=[],angY=0,angX=.35,vel=.25,dragging=false,lx=0,ly=0,last=performance.now();
 function makeTiles(ids){
   tiles.forEach(t=>t.el.remove());tiles=[];const N=ids.length;
@@ -523,87 +716,131 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!$('#home').hidden&&!stack.length){
     if(!dragging){vel+=(.22-vel)*Math.min(1,dt*1.2);angY+=vel*dt}
-    const Wd=stage.clientWidth,H=stage.clientHeight,cx=Wd/2,cy=H/2-6,R0=Math.min(Wd,H)*.38;
+    const Wd=stage.clientWidth,H=stage.clientHeight,cx=Wd/2,cy=H/2,R0=Math.min(Wd,H)*.42;
     const ca=Math.cos(angY),sa=Math.sin(angY),ct=Math.cos(angX),st=Math.sin(angX);
     for(const t of tiles){let x=t.x*ca+t.z*sa,z=-t.x*sa+t.z*ca;const y=t.y*ct-z*st;z=t.y*st+z*ct;
       const d=(z+1)/2,s=.45+.6*d,b=Math.max(0,Math.min(1,(now-t.born)/900));
-      t.el.style.transform='translate('+(cx+x*R0-19)+'px,'+(cy+y*R0-19)+'px) scale('+s*(0.6+.4*b)+')';
+      t.el.style.transform='translate('+(cx+x*R0-16)+'px,'+(cy+y*R0-16)+'px) scale('+s*(0.6+.4*b)+')';
       t.el.style.opacity=(.18+.82*d*d)*b;t.el.style.zIndex=Math.round(d*100)}
   }
   requestAnimationFrame(frame);
 }
+let binBytes=0,update=0;
 function showHome(){
-  $('#perm').hidden=true;$('#home').hidden=false;
-  const ph_=items.filter(i=>!i.v).length,vd=items.length-ph_;
-  const sg=suggestSize();
-  if(!items.length){$('#bigN').textContent='אין תמונות';$('#bigT').textContent='לא מצאתי תמונות בטלפון'}
-  else if(!ready&&!sg.n){$('#bigN').textContent=fmt(items.length);$('#bigT').textContent=fmt(ph_)+' תמונות ו-'+fmt(vd)+' סרטונים. אני לומד אותם עכשיו'}
-  else{$('#bigN').textContent=fmtSize(sg.s);$('#bigT').textContent='אפשר לפנות מ-'+fmt(sg.n)+' פריטים. שום דבר לא נמחק בלי אישור שלך'}
-  $('#cleanSub').textContent=sg.n?fmt(sg.n)+' הצעות, מסומנות מראש':'עוברים יחד על מה שמיותר';
+  $('#perm').hidden=true;$('#onb').hidden=true;$('#home').hidden=false;
+  const name=store.get('name');$('#hello').textContent=name?'שלום, '+name:'סדר לי';
+  const sg=suggestSize(),stg=storage();
+  if(stg&&stg.total)setGauge($('#gHome'),(stg.total-stg.free)/stg.total,'הטלפון מלא');
+  if(!items.length)$('#freeLine').textContent='לא מצאתי תמונות בטלפון';
+  else if(!sg.n)$('#freeLine').textContent=analyzing?'אני לומד את הגלריה…':'הגלריה שלך נקייה';
+  else $('#freeLine').innerHTML='אפשר לפנות <b>'+fmtSize(sg.s)+'</b>';
+  refreshBin();
+  $('#binLine').innerHTML=binBytes>5e7?'בפח של סדר לי: '+fmtSize(binBytes)+' · <button id="binGo">לפח</button>':'';
+  const bg=$('#binGo');if(bg)bg.onclick=openBin;
   const sorted=items.filter(sortedAlbum).length;
-  $('#sortSub').textContent=sorted?fmt(sorted)+' כבר מסודרות באלבומים':'משפחה, טיולים, מסמכים ועוד';
-  $('#goClean').disabled=$('#goSort').disabled=!items.length;
+  $('#sortSub').textContent=sorted?fmt(sorted)+' כבר מסודרות':'משפחה, טיולים ועוד';
+  $('#goGuide').disabled=$('#goSort').disabled=!items.length;
   $('#pill').textContent=analyzing?'לומד '+pct+'%':saved>0?'פינית '+fmtSize(saved):'';
-  $('#homeNote').textContent=analyzing?'אני לומד את הגלריה בתוך הטלפון. אפשר כבר להתחיל, והצעות נוספות יופיעו תוך כדי.':'';
-  if(!tiles.length||tiles.stale){const pool=items.filter(i=>!i.v);const ids=shuffle(pool.slice(0,600)).slice(0,56).map(i=>i.id);makeTiles(ids.length?ids:Array(56).fill(0))}
+  $('#homeNote').textContent=analyzing?'אני לומד את הגלריה בתוך הטלפון. אפשר כבר להתחיל, והצעות נוספות יופיעו תוך כדי.':'הכל קורה בתוך הטלפון. שום תמונה לא יוצאת ממנו.';
+  $('#updRow').hidden=!(update>VER.code);
+  if(!tiles.length||tiles.stale){const pool=items.filter(i=>!i.v);const ids=shuffle(pool.slice(0,600)).slice(0,50).map(i=>i.id);makeTiles(ids.length?ids:Array(50).fill(0))}
 }
 
-/* ---------- clean ---------- */
-const CL={sel:new Set(),filter:'all',view:'grid',list:[],swIdx:0};
-const cGrid=Grid($('#cGrid'),{kind:'del',
-  empty:'אין כאן מה לפנות כרגע',
-  locked:id=>R[id]&&R[id].keep,
-  badge:id=>{const r=R[id],i=byId[id];let h='';if(r.keep)h+='<span class="kp">נשארת</span>';else if(CL.filter==='all')h+='<span class="rs">'+svg(CATI[r.k].i)+'</span>';if(i.f==1)h+='<span class="fav">'+svg('heart')+'</span>';return h},
-  onToggle:(id,on)=>{if(on)kept.delete(id);else kept.add(id);saveKept()},
-  onChange:()=>cFoot(),onLong:id=>openViewer(id)});
-function cList(){const all=Object.keys(R).map(Number).filter(id=>byId[id]);
-  const l=CL.filter==='all'?all:all.filter(id=>R[id].k===CL.filter);
-  return l.sort((a,b)=>byId[b].d-byId[a].d||a-b)}
-function cChips(){const cnt={};let tot=0;for(const id in R){if(!byId[id])continue;cnt[R[id].k]=(cnt[R[id].k]||0)+1;tot++}
-  const el=$('#cChips');el.innerHTML='<button class="chip'+(CL.filter==='all'?' on':'')+'" data-f="all">הכל · '+fmt(tot)+'</button>'+
+/* ================= selection shared by "clean me" and the categories ================= */
+const CL={sel:new Set(),main:new Set(),filter:'all',view:'grid',list:[],swIdx:0,hist:[]};
+function initSel(){compute();CL.sel=new Set();CL.main=new Set();for(const id in R)if(byId[id]&&isPre(+id)){CL.sel.add(+id);CL.main.add(+id)}}
+function catIds(k){const all=Object.keys(R).map(Number).filter(id=>byId[id]&&!R[id].keep&&(k==='all'||R[id].k===k));
+  if(k==='bigvid')return all.sort((a,b)=>byId[b].s-byId[a].s);return all.sort((a,b)=>byId[b].d-byId[a].d||a-b)}
+const TAIL_NOTE='לא סימנתי אותן: מועדפות, תמונות עם אנשים, וחדשות מהשבוע האחרון. נגיעה מסמנת לפח.';
+function groupsFor(k){const ids=catIds(k),main=ids.filter(id=>CL.main.has(id)),tail=ids.filter(id=>!CL.main.has(id));
+  const g=k==='bigvid'?[{key:'big',title:'מהגדול לקטן',ids:main}]:byMonth(main);
+  if(tail.length)g.push({key:'tail',title:'כדאי שתסתכל בעצמך',note:TAIL_NOTE,ids:tail});return{groups:g,flat:main.concat(tail)}}
+function selIn(list){let n=0,s=0,v=0;for(const id of list)if(CL.sel.has(id)&&byId[id]){n++;s+=byId[id].s;if(byId[id].v)v++}return{n,s,v}}
+const delLabel=x=>'מחק '+fmt(x.n)+(x.v===x.n?' סרטונים':x.v?' פריטים':' תמונות')+' · '+fmtSize(x.s);
+const onToggleSel=(id,on)=>{if(on)kept.delete(id);else kept.add(id);saveKept()};
+const cellBadge=id=>{const r=R[id],i=byId[id];let h='';
+  if(r&&r.k==='bigvid')h+='<span class="sz">'+fmtSize(i.s)+'</span>';
+  else if(i.f==1)h+='<span class="fav">'+svg('heart')+'</span>';
+  if(r&&stack[stack.length-1]==='clean'&&CL.filter==='all')h+='<span class="rs">'+svg(CATI[r.k].i)+'</span>';return h};
+function analyzingBanner(el){el.textContent=analyzing?'אני עוד לומד את הגלריה ('+pct+'%). הצעות נוספות יופיעו כשאסיים.':''}
+
+/* ================= "clean me" – step by step ================= */
+const G={steps:[],i:0,sum:false};
+const gGrid=Grid($('#gGrid'),{kind:'del',empty:'אין כאן מה לפנות',badge:cellBadge,onToggle:onToggleSel,onChange:()=>gFoot(),onLong:id=>openViewer(id)});
+function openGuide(){
+  initSel();const st=catStats();
+  G.steps=CAT.filter(c=>st[c.k]).map(c=>({k:c.k,n:c.n,b:st[c.k].b})).sort((a,b)=>b.b-a.b);G.i=0;G.sum=false;
+  openPage('guide');analyzingBanner($('#gBanner'));
+  if(!G.steps.length){$('#gStep').textContent='';$('#gTitle').textContent='הטלפון שלך נקי';$('#gSub').textContent=analyzing?'אני עוד לומד. כדאי לנסות שוב בעוד כמה דקות.':'אין כרגע מה לפנות.';
+    $('#gGrid').hidden=true;$('#gSum').hidden=true;$('#gFoot').innerHTML='<button class="btn" id="gBack">חזרה</button>';$('#gBack').onclick=closePage;return}
+  setTimeout(guideStep,20);
+}
+function guideStep(){
+  G.sum=false;$('#gGrid').hidden=false;$('#gSum').hidden=true;
+  const s=G.steps[G.i],{groups,flat}=groupsFor(s.k);s.flat=flat;
+  $('#gStep').textContent='שלב '+(G.i+1)+' מתוך '+G.steps.length;$('#gTitle').textContent=s.n;
+  gGrid.set(groups,CL.sel,false);gFoot();
+}
+function gFoot(){
+  if(G.sum)return;const s=G.steps[G.i];if(!s)return;const x=selIn(s.flat);
+  $('#gSub').textContent=x.n?'מסומנות '+fmt(x.n)+' · '+fmtSize(x.s):'שום דבר לא מסומן כאן';
+  const last=G.i===G.steps.length-1;
+  $('#gFoot').innerHTML=(s.k==='bigvid'&&x.n?'<button class="btn line small" id="gComp">כווץ אותם במקום למחוק</button>':'')+
+    '<button class="btn" id="gNext">'+(last?'לסיכום':'הבא')+'</button><button class="link" id="gSkip">דלג על השלב הזה</button>';
+  $('#gNext').onclick=()=>{haptic();if(last)guideSummary();else{G.i++;guideStep()}};
+  $('#gSkip').onclick=()=>{s.flat.forEach(id=>CL.sel.delete(id));if(last)guideSummary();else{G.i++;guideStep()}};
+  const c=$('#gComp');if(c)c.onclick=()=>compressFlow(s.flat.filter(id=>CL.sel.has(id)));
+}
+function guideSummary(){
+  G.sum=true;$('#gGrid').hidden=true;$('#gSum').hidden=false;
+  $('#gStep').textContent='סיכום';$('#gTitle').textContent='מה יעבור לפח';$('#gSub').textContent='אפשר לחזור אחורה ולשנות';
+  const all=[...CL.sel].filter(id=>byId[id]),tot=selIn(all);
+  $('#gSum').innerHTML=G.steps.map(s=>{const x=selIn(s.flat||catIds(s.k));return '<div class="sumrow"><b>'+s.n+'</b><span>'+(x.n?fmt(x.n)+' · '+fmtSize(x.s):'דילגת')+'</span></div>'}).join('')+
+    '<div class="sumtot"><span>ביחד</span><b>'+fmtSize(tot.s)+'</b></div><p class="note">הכל עובר לפח של הטלפון ל-30 יום, ואפשר להחזיר מ"הפח של סדר לי". אחרי הלחיצה הטלפון ישאל שוב לאישור.</p>';
+  $('#gFoot').innerHTML='<button class="btn" id="gGo"'+(tot.n?'':' disabled')+'>'+(tot.n?'העבר לפח · '+fmt(tot.n)+' · '+fmtSize(tot.s):'לא נבחר כלום')+'</button>';
+  $('#gGo').onclick=()=>{QFROM='guide';askTrash(all)};
+}
+
+/* ================= all categories ================= */
+const cGrid=Grid($('#cGrid'),{kind:'del',empty:'אין כאן מה לפנות כרגע',badge:cellBadge,onToggle:onToggleSel,onChange:()=>cFoot(),onLong:id=>openViewer(id)});
+function cChips(){const cnt={};let tot=0;for(const id in R){if(!byId[id]||R[id].keep)continue;cnt[R[id].k]=(cnt[R[id].k]||0)+1;tot++}
+  if(CL.filter!=='all'&&!cnt[CL.filter])CL.filter='all';
+  $('#cChips').innerHTML='<button class="chip'+(CL.filter==='all'?' on':'')+'" data-f="all">הכל · '+fmt(tot)+'</button>'+
     CAT.filter(c=>cnt[c.k]).map(c=>'<button class="chip'+(CL.filter===c.k?' on':'')+'" data-f="'+c.k+'">'+c.n+' · '+fmt(cnt[c.k])+'</button>').join('')}
-$('#cChips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;CL.filter=b.dataset.f;cChips();cShow(false);b.scrollIntoView({inline:'center',block:'nearest'})};
-function selIn(list){let n=0,s=0,v=0;for(const id of list)if(CL.sel.has(id)){n++;s+=byId[id].s;if(byId[id].v)v++}return{n,s,v}}
-function cFoot(){const x=selIn(CL.list),b=$('#cGo');
-  b.disabled=!x.n;b.textContent=x.n?'מחק '+fmt(x.n)+(x.v===x.n?' סרטונים':x.v?' פריטים':' תמונות')+' · '+fmtSize(x.s):'סמן מה למחוק'}
+$('#cChips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;CL.filter=b.dataset.f;cChips();cShow(false);const nb=$('#cChips [data-f="'+CL.filter+'"]');if(nb)nb.scrollIntoView({inline:'center',block:'nearest'})};
+function cFoot(){const x=selIn(CL.list),big=CL.filter==='bigvid'&&x.n;
+  $('#cFoot').innerHTML='<div class="row">'+(big?'<button class="btn line" id="cComp" style="flex:0 0 38%">כווץ '+fmt(x.n)+'</button>':'')+'<button class="btn" id="cGo"'+(x.n?'':' disabled')+'>'+(x.n?delLabel(x):'סמן מה למחוק')+'</button></div>';
+  $('#cGo').onclick=()=>{QFROM='clean';askTrash(CL.list.filter(id=>CL.sel.has(id)))};
+  const c=$('#cComp');if(c)c.onclick=()=>compressFlow(CL.list.filter(id=>CL.sel.has(id)))}
 function cShow(keepPos){
-  CL.list=cList();
+  const {groups,flat}=groupsFor(CL.filter);CL.list=flat;
   $('#cGrid').hidden=CL.view!=='grid';$('#cStacks').hidden=CL.view!=='stacks';$('#cSwipe').hidden=CL.view!=='swipe';
   $('#cleanHint').textContent=CL.view==='swipe'?'ימינה משאיר, שמאלה לפח':'מסומן = יעבור לפח. נגיעה מבטלת';
-  if(CL.view==='grid')cGrid.set(CL.list,CL.sel,keepPos);
+  if(CL.view==='grid')cGrid.set(groups,CL.sel,keepPos);
   else if(CL.view==='stacks')renderStacks();
-  else{CL.swIdx=0;renderSwipe()}
+  else{if(!keepPos){CL.swIdx=0;CL.hist=[]}renderSwipe()}
   cFoot();
 }
-function cBanner(){$('#cBanner').textContent=analyzing?'אני עוד לומד את הגלריה ('+pct+'%). הצעות נוספות יופיעו כשאסיים.':''}
-function openClean(){
-  compute();CL.sel=new Set();for(const id in R)if(isPre(+id))CL.sel.add(+id);
-  CL.filter='all';cChips();cBanner();openPage('clean');
-  setTimeout(()=>cShow(false),20);
-}
+function openClean(){initSel();CL.filter='all';cChips();analyzingBanner($('#cBanner'));openPage('clean');setTimeout(()=>cShow(false),20)}
 $('#cSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;CL.view=b.dataset.v;[...$('#cSeg').children].forEach(x=>x.classList.toggle('on',x===b));cShow(false)};
-$('#cGo').onclick=()=>{const ids=CL.list.filter(id=>CL.sel.has(id));askTrash(ids)};
 
 /* stacks by month */
 function renderStacks(){
-  const months=[];let cur=null;
-  for(const id of CL.list){const mk=monthKey(byId[id].d);if(!cur||cur.mk!==mk){cur={mk,d:byId[id].d,ids:[]};months.push(cur)}cur.ids.push(id)}
-  const el=$('#cStacks');
+  const months=byMonth(CL.list.slice().sort((a,b)=>byId[b].d-byId[a].d)),el=$('#cStacks');
   if(!months.length){el.innerHTML='<div class="empty">אין כאן מה לפנות כרגע</div>';return}
-  el.innerHTML=months.map(m=>{const s=selIn(m.ids),pv=m.ids.filter(id=>!R[id].keep).slice(0,14);
-    return '<div class="mstack" data-mk="'+m.mk+'"><h4>'+monthName(m.d)+'</h4><p>'+fmt(m.ids.length)+' הצעות · '+(s.n?fmt(s.n)+' מסומנות · '+fmtSize(s.s):'שום דבר לא מסומן')+'</p>'+
+  el.innerHTML=months.map(m=>{const s=selIn(m.ids),pv=m.ids.slice(0,14);
+    return '<div class="mstack" data-mk="'+m.mk+'"><h4>'+m.title+'</h4><p>'+fmt(m.ids.length)+' הצעות · '+(s.n?fmt(s.n)+' מסומנות · '+fmtSize(s.s):'שום דבר לא מסומן')+'</p>'+
     '<div class="strip">'+pv.map(id=>'<img loading="lazy" src="'+thumb(id)+'" alt="">').join('')+'</div>'+
     '<div class="mrow"><button class="btn" data-a="all">הכל לפח</button><button class="btn line" data-a="look">לבדוק</button></div></div>'}).join('');
   el._months=months;
 }
-$('#cStacks').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.mstack'),mk=+card.dataset.mk,m=$('#cStacks')._months.find(m=>m.mk===mk);
-  if(b.dataset.a==='look'){CL.view='grid';[...$('#cSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='grid'));cShow(false);cGrid.scrollMonth(mk);return}
-  const ids=m.ids.filter(id=>!R[id].keep);ids.forEach(id=>{CL.sel.add(id);kept.delete(id)});saveKept();askTrash(ids)};
+$('#cStacks').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const mk=+b.closest('.mstack').dataset.mk,m=$('#cStacks')._months.find(m=>m.mk===mk);
+  if(b.dataset.a==='look'){CL.view='grid';[...$('#cSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='grid'));cShow(false);cGrid.scrollGroup('m'+mk);return}
+  m.ids.forEach(id=>{CL.sel.add(id);kept.delete(id)});saveKept();QFROM='clean';askTrash(m.ids)};
 
-/* swipe one by one */
-function swList(){return CL.list.filter(id=>!R[id].keep)}
+/* one by one, with "back" for the last decision */
 function renderSwipe(){
-  const l=swList(),box=$('#swc');box.innerHTML='';
+  const l=CL.list,box=$('#swc');box.innerHTML='';$('#swUndo').disabled=!CL.hist.length;
   if(CL.swIdx>=l.length){box.innerHTML='<div class="empty">'+(l.length?'עברת על הכל. אפשר למחוק את המסומנות למטה.':'אין כאן מה לפנות כרגע')+'</div>';$('#swn').textContent='';$('#swKeep').disabled=$('#swDel').disabled=true;return}
   $('#swKeep').disabled=$('#swDel').disabled=false;
   for(let k=Math.min(l.length-1,CL.swIdx+1);k>=CL.swIdx;k--){const id=l[k],i=byId[id],c=document.createElement('div');c.className='card'+(k>CL.swIdx?' under':'');
@@ -612,41 +849,110 @@ function renderSwipe(){
   $('#swn').textContent=fmt(CL.swIdx+1)+' מתוך '+fmt(l.length);
 }
 function swDecide(id,del,card,dir){
+  CL.hist.push({id,was:CL.sel.has(id),wasKept:kept.has(id)});
   if(del){CL.sel.add(id);kept.delete(id)}else{CL.sel.delete(id);kept.add(id)}saveKept();haptic();
   if(card){card.style.transition='transform .28s,opacity .28s';card.style.transform='translateX('+dir*500+'px) rotate('+dir*18+'deg)';card.style.opacity=0}
   setTimeout(()=>{CL.swIdx++;renderSwipe();cFoot()},card?220:0)}
+$('#swUndo').onclick=()=>{const h=CL.hist.pop();if(!h)return;if(h.was)CL.sel.add(h.id);else CL.sel.delete(h.id);if(h.wasKept)kept.add(h.id);else kept.delete(h.id);saveKept();CL.swIdx=Math.max(0,CL.swIdx-1);renderSwipe();cFoot()};
 function dragCard(c,id){let x0=0,dx=0,on=false;const k=c.querySelector('.tag.k'),d=c.querySelector('.tag.d');
   c.addEventListener('pointerdown',e=>{on=true;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none'});
   c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;c.style.transform='translateX('+dx+'px) rotate('+dx/20+'deg)';k.style.opacity=Math.max(0,dx/90);d.style.opacity=Math.max(0,-dx/90)});
   const up=()=>{if(!on)return;on=false;if(dx>90)swDecide(id,false,c,1);else if(dx<-90)swDecide(id,true,c,-1);else{c.style.transition='transform .2s';c.style.transform='';k.style.opacity=d.style.opacity=0;if(Math.abs(dx)<6)openViewer(id)}};
   c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
-$('#swKeep').onclick=()=>{const l=swList(),id=l[CL.swIdx];if(id!=null)swDecide(id,false,$('#swc .card:last-child'),1)};
-$('#swDel').onclick=()=>{const l=swList(),id=l[CL.swIdx];if(id!=null)swDecide(id,true,$('#swc .card:last-child'),-1)};
+$('#swKeep').onclick=()=>{const id=CL.list[CL.swIdx];if(id!=null)swDecide(id,false,$('#swc .card:last-child'),1)};
+$('#swDel').onclick=()=>{const id=CL.list[CL.swIdx];if(id!=null)swDecide(id,true,$('#swc .card:last-child'),-1)};
 
-/* ---------- viewer + side by side compare ---------- */
-let vId=null;
+/* ================= viewer + side by side compare ================= */
+const activeGrid=()=>{const t=stack[stack.length-1];return t==='guide'?gGrid:t==='clean'?cGrid:t==='bin'?bGrid:aGrid};
+function refreshSel(){const t=stack[stack.length-1];if(t==='guide')gFoot();else if(t==='clean'){if(CL.view==='swipe')renderSwipe();cFoot()}}
 function openViewer(id){
-  vId=id;const i=byId[id],r=R[id],inClean=stack[stack.length-1]==='clean';
-  $('#vWhy').textContent=inClean&&r?r.why:(ALBN[albumOf[id]]||'');
-  $('#vWhen').textContent=dayName(i.d)+' · '+fmtSize(i.s)+(i.f==1?' · מועדפת':'')+(inClean&&protectedItem(i)?' · מוגנת, לא סימנתי':'');
+  const i=byId[id],r=R[id],top=stack[stack.length-1],inClean=top==='clean'||top==='guide';if(!i)return;
+  $('#vWhy').textContent=top==='bin'?'בפח':inClean&&r?r.why:(ALBN[albumOf[id]]||'');
+  $('#vWhen').textContent=dayName(i.d)+' · '+fmtSize(i.s)+(i.f==1?' · מועדפת':'');
   const box=$('#vImg'),bot=$('#vBot');
   if(inClean&&r&&r.fam){const fam=FAM[r.fam].filter(x=>byId[x]),keep=fam.find(x=>R[x].keep),other=id===keep?fam.find(x=>x!==keep):id;
     box.innerHTML=[other,keep].map(x=>'<figure><img src="'+thumb(x,true)+'" alt=""><figcaption class="'+(x===keep?'':'d')+'">'+(x===keep?'נשארת':CL.sel.has(x)?'לפח':'נשארת גם')+'</figcaption></figure>').join('');
     bot.innerHTML='<button class="btn soft" id="vSwap">שמור דווקא את זו</button><button class="btn" id="vOk">סגור</button>';
-    $('#vSwap').onclick=()=>{fam.forEach(x=>{delete R[x].keep;R[x].why=r.k==='dup'?'כפולה של תמונה אחרת':'צולמה ברצף · נשארת אחת';if(!protectedItem(byId[x])&&!kept.has(x))CL.sel.add(x)});
-      R[other].keep=1;R[other].why='נשארת · בחרת אותה';CL.sel.delete(other);cGrid.relayout();cFoot();openViewer(other)};
+    $('#vSwap').onclick=()=>{fam.forEach(x=>{delete R[x].keep;R[x].pre=true;R[x].why=r.k==='dup'?'כפולה של תמונה אחרת':'צולמה ברצף · נשארת אחת';CL.main.add(x);if(!kept.has(x)&&!protectedItem(byId[x]))CL.sel.add(x)});
+      R[other].keep=1;R[other].why='נשארת · בחרת אותה';CL.sel.delete(other);CL.main.delete(other);
+      if(top==='guide')guideStep();else cShow(true);openViewer(other)};
   }else{
     box.innerHTML='<figure><img src="'+thumb(id,true)+'" alt=""></figure>';
-    if(inClean){const on=CL.sel.has(id);bot.innerHTML='<button class="btn soft" id="vT">'+(on?'השאר אותה':'סמן לפח')+'</button><button class="btn" id="vOk">סגור</button>';
-      $('#vT').onclick=()=>{cGrid.toggle(id);if(CL.view!=='grid')cFoot();closeViewer()}}
-    else bot.innerHTML='<button class="btn" id="vOk">סגור</button>';
+    if(inClean){const on=CL.sel.has(id);
+      bot.innerHTML=(i.v?'<button class="btn soft" id="vPlay">נגן</button>':'')+(i.v&&r&&r.k==='bigvid'?'<button class="btn soft" id="vComp">כווץ</button>':'')+'<button class="btn soft" id="vT">'+(on?'השאר':'לפח')+'</button><button class="btn" id="vOk">סגור</button>';
+      $('#vT').onclick=()=>{activeGrid().toggle(id);refreshSel();closeViewer()};
+      const c=$('#vComp');if(c)c.onclick=()=>{closeViewer();compressFlow([id])}}
+    else bot.innerHTML=(i.v?'<button class="btn soft" id="vPlay">נגן</button>':'')+'<button class="btn" id="vOk">סגור</button>';
+    const p=$('#vPlay');if(p)p.onclick=()=>Android.play(id);
   }
   $('#vOk').onclick=closeViewer;$('#viewer').classList.add('on');
 }
 function closeViewer(){$('#viewer').classList.remove('on');$('#vImg').innerHTML=''}
 $('#vClose').onclick=closeViewer;
 
-/* ---------- albums ---------- */
+/* ================= the app's trash bin ================= */
+let BIN={sel:new Set(),list:[]};
+function refreshBin(){let t=[];try{t=JSON.parse(Android.trashed())}catch(e){}
+  BIN.list=t.filter(x=>binIds.has(x.id));const live=new Set(t.map(x=>x.id));
+  [...binIds].forEach(id=>{if(!live.has(id))binIds.delete(id)});saveBin();
+  BIN.list.forEach(x=>{byId[x.id]=Object.assign(byId[x.id]||{},x,{t:1})});binBytes=BIN.list.reduce((a,x)=>a+x.s,0)}
+const daysLeft=x=>Math.max(0,Math.ceil((x.x-Date.now())/DAY));
+const bGrid=Grid($('#bGrid'),{kind:'pick',empty:'הפח ריק. מה שתמחק דרך סדר לי יחכה כאן 30 יום.',
+  badge:id=>{const x=byId[id];return x&&x.x?'<span class="kp">'+daysLeft(x)+' ימים</span>':''},onChange:()=>bFoot(),onLong:id=>openViewer(id)});
+const binGroups=()=>BIN.list.length?[{key:'bin',title:'נמחקו דרך סדר לי',ids:BIN.list.slice().sort((a,b)=>b.x-a.x).map(x=>x.id)}]:[];
+function openBin(){refreshBin();BIN.sel=new Set();openPage('bin');setTimeout(()=>{bGrid.set(binGroups(),BIN.sel,false);bFoot()},20)}
+function bFoot(){const n=BIN.sel.size;let s=0;BIN.sel.forEach(id=>s+=byId[id]?byId[id].s:0);
+  $('#binSub').textContent=BIN.list.length?nItems(BIN.list.length)+' · '+fmtSize(binBytes)+'. אפשר להחזיר עד 30 יום':'אפשר להחזיר עד 30 יום';
+  $('#bRestore').disabled=$('#bPurge').disabled=!n;$('#bRestore').textContent=n?'החזר '+fmt(n):'החזר';$('#bPurge').textContent=n?'מחק לתמיד':'מחק לתמיד'}
+$('#bRestore').onclick=()=>{const ids=[...BIN.sel];sheet('להחזיר לגלריה?',nItems(ids.length)+' יחזרו לגלריה, למקום שבו היו. אחר כך הטלפון ישאל שוב לאישור.','כן, החזר',()=>Android.restore(JSON.stringify(ids)))};
+$('#bPurge').onclick=()=>askPurge([...BIN.sel]);
+function askPurge(ids){if(!ids.length)return;let s=0;ids.forEach(id=>s+=byId[id]?byId[id].s:0);
+  sheet('למחוק לתמיד?',nItems(ids.length)+', '+fmtSize(s)+'. המקום מתפנה מיד, אבל אי אפשר יהיה להחזיר אותם. אחר כך הטלפון ישאל שוב לאישור.','כן, מחק לתמיד',()=>Android.purge(JSON.stringify(ids)),null,true)}
+window.onRestored=(ok,ids)=>{if(!ok){toast('בוטל. שום דבר לא זז.');return}ids.forEach(id=>{binIds.delete(id);BIN.sel.delete(id);delete byId[id]});saveBin();
+  toast('החזרתי '+fmt(ids.length)+' לגלריה.');haptic();rescan();if(stack.includes('bin'))binRefresh()};
+window.onPurged=(ok,ids)=>{if(!ok){toast('בוטל. שום דבר לא נמחק.');return}let s=0;ids.forEach(id=>{s+=byId[id]?byId[id].s:0;binIds.delete(id);BIN.sel.delete(id);delete byId[id]});saveBin();
+  toast('נמחקו לתמיד. התפנו '+fmtSize(s)+'.');haptic();if(stack[stack.length-1]==='done')doneGauge(false);if(stack.includes('bin'))binRefresh()};
+function binRefresh(){refreshBin();bGrid.set(binGroups(),BIN.sel,true);bFoot()}
+
+/* ================= more + settings ================= */
+function renderMore(){
+  refreshBin();$('#mBinSub').textContent=BIN.list.length?nItems(BIN.list.length)+' · '+fmtSize(binBytes):'מה שנמחק, ואפשר להחזיר';
+  $('#mZoom .sw').classList.toggle('on',+store.get('zoom')>100);
+  let r=true;try{r=Android.remind()&&Android.canNotify()}catch(e){}$('#mRemind .sw').classList.toggle('on',r);
+  $('#ver').innerHTML='גרסה '+(VER.name||'')+'<br>הכל קורה בתוך הטלפון. שום תמונה לא יוצאת ממנו.';
+}
+$('#goMore').onclick=()=>{renderMore();openPage('more')};
+$('#mCats').onclick=()=>openClean();
+$('#mBin').onclick=()=>openBin();
+$('#mZoom').onclick=()=>{const on=!(+store.get('zoom')>100);store.set('zoom',on?125:100);Android.setZoom(on?125:100);renderMore()};
+$('#mRemind').onclick=()=>{const on=!$('#mRemind .sw').classList.contains('on');setRemind(on,()=>renderMore())};
+function setRemind(on,cb){
+  if(!on){Android.setRemind(false);cb&&cb();return}
+  if(Android.canNotify()){Android.setRemind(true);cb&&cb();return}
+  window._notifCb=ok=>{Android.setRemind(ok);if(!ok)toast('בלי אישור להתראות אין תזכורת. אפשר להפעיל אחר כך מ"עוד".');cb&&cb()};Android.askNotify()}
+window.onNotif=ok=>{const f=window._notifCb;window._notifCb=null;if(f)f(ok)};
+$('#mUpd').onclick=()=>{toast('בודק…');window._manualUpd=1;Android.checkUpdate()};
+$('#mHow').onclick=()=>{goHome();showOnb(true)};
+window.onUpdate=n=>{update=n||0;if(n)store.set('updAt',Date.now());
+  if(window._manualUpd){window._manualUpd=0;if(!n)toast('לא הצלחתי לבדוק. אולי אין אינטרנט.');else if(n>VER.code)askUpdate();else toast('יש לך את הגרסה הכי חדשה.')}
+  if(!stack.length&&!$('#home').hidden)$('#updRow').hidden=!(update>VER.code)};
+function askUpdate(){sheet('יש גרסה חדשה','הקובץ יורד, ואחר כך לוחצים עליו ועל "עדכן". התמונות, האלבומים והפח נשארים כמו שהם.','הורד את הגרסה החדשה',()=>Android.openUrl('https://github.com/ANANEL8351/seder-li/releases/latest/download/seder-li.apk'))}
+$('#updBtn').onclick=askUpdate;
+
+/* ================= first-time welcome ================= */
+let onbI=0,onbRemind=true;
+function showOnb(again){$('#perm').hidden=true;$('#home').hidden=true;$('#onb').hidden=false;onbI=0;$('#nameIn').value=store.get('name')||'';window._onbAgain=again;onbShow()}
+function onbShow(){[...document.querySelectorAll('.slide')].forEach((s,k)=>{s.style.transform='translateX('+((onbI-k)*100)+'%)';s.style.opacity=k===onbI?1:0;s.style.pointerEvents=k===onbI?'':'none'});
+  [...$('#dots').children].forEach((d,k)=>d.classList.toggle('on',k===onbI));$('#onbNext').textContent=onbI===2?'בוא נתחיל':'הבא';
+  $('#onbRemind .sw').classList.toggle('on',onbRemind)}
+$('#onbRemind').onclick=()=>{onbRemind=!onbRemind;onbShow()};
+$('#onbNext').onclick=()=>{haptic();if(onbI<2){onbI++;onbShow();return}
+  const n=$('#nameIn').value.trim();store.set('name',n);store.set('onb','1');$('#nameIn').blur();
+  setRemind(onbRemind,()=>{$('#onb').hidden=true;if(window._onbAgain)showHome();else afterOnb()})};
+let sx0=0;$('#slides').addEventListener('pointerdown',e=>sx0=e.clientX);
+$('#slides').addEventListener('pointerup',e=>{const dx=e.clientX-sx0;if(dx<-50&&onbI>0){onbI--;onbShow()}else if(dx>50&&onbI<2){onbI++;onbShow()}});
+
+/* ================= albums ================= */
 let AL={k:null,sel:new Set()};
 function albumIds(k){return items.filter(i=>albumOf[i.id]===k).sort((a,b)=>b.d-a.d).map(i=>i.id)}
 const toMove=keys=>items.filter(i=>keys.includes(albumOf[i.id])&&!sortedAlbum(i)).map(i=>({id:i.id,a:ALBN[albumOf[i.id]]}));
@@ -669,41 +975,71 @@ const aGrid=Grid($('#aGrid'),{kind:'keep',empty:'האלבום ריק',
   badge:id=>sortedAlbum(byId[id])?'<span class="kp">כבר בגלריה</span>':'',
   onChange:()=>aFoot(),onLong:id=>openViewer(id)});
 function openAlbum(k){AL.k=k;const ids=albumIds(k);AL.sel=new Set(ids.filter(id=>!sortedAlbum(byId[id])));
-  $('#aTitle').textContent=ALBN[k];openPage('album');setTimeout(()=>{aGrid.set(ids,AL.sel,false);aFoot()},20)}
+  $('#aTitle').textContent=ALBN[k];openPage('album');setTimeout(()=>{aGrid.set(byMonth(ids),AL.sel,false);aFoot()},20)}
 function aFoot(){const n=AL.sel.size,b=$('#aGo');b.disabled=!n;b.textContent=n?'שמור בגלריה · '+fmt(n):'הכל כבר בגלריה'}
 $('#aGo').onclick=()=>{const a=ALBN[AL.k],list=[...AL.sel].map(id=>({id,a}));
-  sheet('לשמור בגלריה?',fmt(list.length)+' פריטים יעברו לאלבום "'+a+'" בתוך התיקייה "סדר לי". שום דבר לא נמחק, ואפשר לבטל אחר כך. אחר כך הטלפון ישאל שוב לאישור.','כן, שמור',()=>doMove(list))};
+  sheet('לשמור בגלריה?',nItems(list.length)+' יעברו לאלבום "'+a+'" בתוך התיקייה "סדר לי". שום דבר לא נמחק, ואפשר לבטל אחר כך. אחר כך הטלפון ישאל שוב לאישור.','כן, שמור',()=>doMove(list))};
 $('#sGo').onclick=()=>{
   const on=new Set(ALB.filter(a=>a.k!=='other').map(a=>a.k));
-  const refresh=()=>{const n=toMove([...on]).length;$('#shYes').textContent=n?'כן, סדר '+fmt(n)+' פריטים':'בחר אלבומים';$('#shYes').disabled=!n};
+  const refresh=()=>{const n=toMove([...on]).length;$('#shYes').textContent=n?'כן, סדר '+nItems(n)+'':'בחר אלבומים';$('#shYes').disabled=!n};
   sheet('לשמור את האלבומים בגלריה?','כל אלבום שמסומן יופיע בגלריה, בתוך התיקייה "סדר לי". התמונות רק עוברות מקום, שום דבר לא נמחק. אפשר לבטל אחר כך.','',()=>doMove(toMove([...on])),ch=>{
     ALB.forEach(a=>{const n=toMove([a.k]).length;if(!n)return;const b=document.createElement('button');b.className='chip'+(on.has(a.k)?' on':'');b.textContent=a.n+' · '+fmt(n);
       b.onclick=()=>{on.has(a.k)?on.delete(a.k):on.add(a.k);b.classList.toggle('on');refresh()};ch.appendChild(b)})});
   refresh()};
 
-/* ---------- sheet ---------- */
+/* ================= sheet ================= */
 let sheetYes=null;
-function sheet(title,text,yes,fn,chips){
-  $('#shT').textContent=title;$('#shP').textContent=text;const y=$('#shYes');y.textContent=yes;y.disabled=false;sheetYes=fn;
+function sheet(title,text,yes,fn,chips,danger){
+  $('#shT').textContent=title;$('#shP').textContent=text;const y=$('#shYes');y.textContent=yes;y.disabled=false;y.style.background=danger?'var(--del)':'';sheetYes=fn;
   const ch=$('#shC');ch.innerHTML='';ch.hidden=!chips;if(chips)chips(ch);
   $('#veil').classList.add('on');$('#sheet').classList.add('on')}
 const closeSheet=()=>{$('#veil').classList.remove('on');$('#sheet').classList.remove('on')};
 $('#shNo').onclick=closeSheet;$('#veil').onclick=closeSheet;
 $('#shYes').onclick=()=>{const f=sheetYes;closeSheet();if(f)f()};
 function askTrash(ids){
-  if(!ids.length)return;let s=0,fav=0;ids.forEach(id=>{s+=byId[id].s;if(byId[id].f==1)fav++});
-  sheet('להעביר לפח?',fmt(ids.length)+' פריטים, '+fmtSize(s)+'. הם עוברים לפח של הטלפון, ואפשר לשחזר משם במשך 30 יום.'+(fav?' שים לב: '+fmt(fav)+' מהן מועדפות.':'')+' אחר כך הטלפון ישאל שוב לאישור.','כן, להעביר לפח',()=>doTrash(ids))}
+  ids=ids.filter(id=>byId[id]);if(!ids.length)return;let s=0,fav=0;ids.forEach(id=>{s+=byId[id].s;if(byId[id].f==1)fav++});
+  sheet('להעביר לפח?',nItems(ids.length)+', '+fmtSize(s)+'. הם עוברים לפח של הטלפון ל-30 יום, ואפשר להחזיר מ"הפח של סדר לי".'+(fav?' שים לב: '+fmt(fav)+' מהן מועדפות.':'')+' אחר כך הטלפון ישאל שוב לאישור.','כן, להעביר לפח',()=>doTrash(ids))}
 function askUndo(){
   const list=items.filter(sortedAlbum).map(i=>({id:i.id,to:moved[i.id]||guessHome(i)}));
   sheet('לבטל את הסידור?',fmt(list.length)+' תמונות יחזרו למקום שבו היו לפני הסידור, והאלבומים של "סדר לי" יתרוקנו. שום דבר לא נמחק. אחר כך הטלפון ישאל שוב לאישור.','כן, החזר הכל',()=>doUndo(list))}
-function guessHome(i){if(isShot(i))return 'Pictures/Screenshots/';if(/-WA\d+/.test(i.n))return i.v?'Movies/WhatsApp Video/':'Pictures/WhatsApp Images/';return 'DCIM/Camera/'}
+function guessHome(i){if(isShot(i))return 'DCIM/Screenshots/';if(/-WA\d+/.test(i.n))return i.v?'Movies/WhatsApp Video/':'Pictures/WhatsApp Images/';return 'DCIM/Camera/'}
 
-/* ---------- move / undo / trash (always through the phone's own approval) ---------- */
-const CH=500;let Q=[],qDone=0,qKind='',trashDone=[];
+/* ================= video compression (only if the user wants) ================= */
+let CMP={after:null};
+function compressFlow(ids){
+  ids=ids.filter(id=>byId[id]&&byId[id].v);if(!ids.length)return;
+  sheet('לכווץ במקום למחוק?','הסרטון נשאר בטלפון ונראה כמעט אותו דבר, רק תופס הרבה פחות מקום. נתחיל בסרטון אחד, כדי שתראה את ההבדל לפני שממשיכים.','נסה על סרטון אחד',()=>runCompress([ids[0]],res=>sampleDone(res,ids,0)))}
+function runCompress(ids,after){CMP.after=after;
+  $('#prT').textContent=ids.length>1?'מכווץ סרטונים':'מכווץ סרטון';$('#prP').textContent='אפשר להניח את הטלפון. זה לוקח בערך דקה לכל סרטון.';$('#prBar').style.width='0';$('#prog').hidden=false;
+  Android.compress(JSON.stringify(ids))}
+window.onCompressProgress=(k,n,p)=>{$('#prT').textContent=n>1?'מכווץ סרטון '+fmt(k+1)+' מתוך '+fmt(n):'מכווץ סרטון';$('#prBar').style.width=Math.round(((k+p/100)/n)*100)+'%'};
+window.onCompressed=res=>{$('#prog').hidden=true;const f=CMP.after;CMP.after=null;if(f)f(res||[])};
+$('#prStop').onclick=()=>{Android.cancelCompress()};
+function sampleDone(res,ids,tries){
+  const r=res[0];
+  if(!r||!r.nid){const rest=ids.slice(1);
+    if(rest.length&&tries<2){toast(r&&r.skip?'הסרטון הזה כבר קטן. מנסה את הבא.':'לא הצלחתי עם הסרטון הזה. מנסה את הבא.');runCompress([rest[0]],res2=>sampleDone(res2,rest,tries+1));return}
+    toast(r&&r.skip?'הסרטונים האלה כבר קטנים, אין מה לכווץ.':'לא הצלחתי לכווץ. אפשר למחוק במקום.',5000);return}
+  rescan();
+  const rest=ids.filter(id=>id!==r.id);
+  sheet('ככה זה יוצא','לפני: '+fmtSize(r.b)+' · אחרי: '+fmtSize(r.a)+'. אפשר לצפות בשניהם לפני שממשיכים.',rest.length?'כווץ את השאר ('+fmt(rest.length)+')':'המשך',
+    ()=>{if(rest.length)runCompress(rest,res2=>compressDone(res.concat(res2)));else compressDone(res)},
+    ch=>{const a=document.createElement('button');a.className='chip';a.textContent='צפה בלפני';a.onclick=()=>Android.play(r.id);
+      const b=document.createElement('button');b.className='chip';b.textContent='צפה באחרי';b.onclick=()=>Android.play(r.nid);ch.append(a,b)});
+}
+function compressDone(res){
+  rescan();const ok=res.filter(r=>r.nid),skip=res.filter(r=>!r.nid).length;
+  if(!ok.length){toast('לא היה מה לכווץ.');return}
+  const save=ok.reduce((a,r)=>a+r.b-r.a,0);
+  sheet('הסרטונים המכווצים נשמרו',fmt(ok.length)+' סרטונים כווצו ונשמרו בגלריה.'+(skip?' '+fmt(skip)+' כבר היו קטנים, ולא נגעתי בהם.':'')+' עכשיו אפשר להעביר את המקוריים לפח ולחסוך '+fmtSize(save)+'. הם יישארו בפח 30 יום. אחר כך הטלפון ישאל שוב לאישור.',
+    'העבר את המקוריים לפח',()=>{QFROM='compress';doTrash(ok.map(r=>r.id))})}
+
+/* ================= move / undo / trash (always through the phone's own approval) ================= */
+const CH=500;let Q=[],qDone=0,qKind='',trashDone=[],QFROM='';
 function chunks(a){const r=[];for(let i=0;i<a.length;i+=CH)r.push(a.slice(i,i+CH));return r}
 function doMove(list){if(!list.length)return;Q=chunks(list);qDone=0;qKind='move';nextQ()}
 function doUndo(list){if(!list.length)return;Q=chunks(list);qDone=0;qKind='undo';nextQ()}
-function doTrash(ids){Q=chunks(ids);trashDone=[];qKind='trash';nextQ()}
+function doTrash(ids){if(!ids.length)return;Q=chunks(ids);trashDone=[];qKind='trash';nextQ()}
 function nextQ(){const c=Q[0];if(!c){afterQ();return}
   if(qKind==='move')Android.move(JSON.stringify(c));else if(qKind==='undo')Android.undoMove(JSON.stringify(c));else Android.trash(JSON.stringify(c))}
 window.onMoved=(ok,n)=>{const c=Q.shift();
@@ -715,51 +1051,86 @@ window.onUndone=(ok,done)=>{Q.shift();
 window.onTrashed=(ok,ids)=>{Q.shift();
   if(!ok){Q=[];if(trashDone.length)afterQ();else toast('בוטל. שום דבר לא נמחק.');return}
   trashDone=trashDone.concat(ids);nextQ()};
+let lastTrash={ids:[],bytes:0};
 function afterQ(quiet){
   haptic();
   if(qKind==='trash'){
-    const gone=new Set(trashDone);let s=0;gone.forEach(id=>{if(byId[id])s+=byId[id].s});
-    items=items.filter(i=>!gone.has(i.id));gone.forEach(id=>{delete byId[id];CL.sel.delete(id)});
-    saved+=s;store.set('saved',saved);tiles.stale=1;
-    toast('פינית '+fmtSize(s)+'. אפשר לשחזר מהפח של הטלפון במשך 30 יום.',4500);
-    compute();if(stack.includes('clean')){cChips();cShow(true)}
+    const from=QFROM;QFROM='';
+    const gone=new Set(trashDone);let s=0;gone.forEach(id=>{if(byId[id]){s+=byId[id].s;binIds.add(id)}});saveBin();
+    lastTrash={ids:[...gone],bytes:s};
+    items=items.filter(i=>!gone.has(i.id));gone.forEach(id=>{CL.sel.delete(id);CL.main.delete(id);delete byId[id]});
+    saved+=s;store.set('saved',saved);tiles.stale=1;compute();
+    if(from==='guide'){showDone();return}
+    toast('פינית '+fmtSize(s)+'. אפשר להחזיר מ"הפח של סדר לי" במשך 30 יום.',4500);
+    if(stack.includes('clean')){cChips();cShow(true)}
+    if(stack[stack.length-1]==='guide'){const st=catStats();G.steps=G.steps.filter(x=>st[x.k]);if(!G.steps.length){closePage();return}G.i=Math.min(G.i,G.steps.length-1);guideStep()}
   }else{
-    if(!quiet)toast(qKind==='move'?'סידרתי '+fmt(qDone)+' פריטים. הם בגלריה, בתיקייה "סדר לי".':'החזרתי '+fmt(qDone)+' פריטים למקום המקורי.',4500);
+    if(!quiet)toast(qKind==='move'?'סידרתי '+nItems(qDone)+'. הם בגלריה, בתיקייה "סדר לי".':'החזרתי '+nItems(qDone)+' למקום המקורי.',4500);
     compute();if(stack[stack.length-1]==='album')closePage();if(stack.includes('sort'))renderAlbums();
   }
 }
 
-/* ---------- back button ---------- */
+/* ================= after cleaning: the gauge goes down ================= */
+function showDone(){
+  while(stack.length)$('#'+stack.pop()).classList.remove('on');
+  openPage('done');$('#dBig').textContent='פינית '+fmtSize(lastTrash.bytes);doneGauge(true);
+}
+function doneGauge(first){
+  const stg=storage(),el=$('#gDone');refreshBin();
+  const pending=binBytes;$('#dPurge').hidden=!(pending>0);
+  if(!stg||!stg.total){$('#dText').textContent='';return}
+  const used=(stg.total-stg.free)/stg.total,after=Math.max(0,(stg.total-stg.free-pending)/stg.total);
+  if(first){setGauge(el,used,'');setTimeout(()=>setGauge(el,after,'כשהפח יתרוקן'),400)}else setGauge(el,used,'הטלפון מלא');
+  $('#dText').textContent=pending>0?'הכל בפח של הטלפון ל-30 יום, ואפשר להחזיר. המקום מתפנה כשהפח מתרוקן, לבד אחרי 30 יום.':'המקום התפנה.';
+}
+$('#dHome').onclick=goHome;
+$('#dPurge').onclick=()=>{refreshBin();askPurge(BIN.list.map(x=>x.id))};
+
+/* ================= rescan after changes ================= */
+function rescan(){let fresh;try{fresh=JSON.parse(Android.scan())}catch(e){return}
+  items=fresh;const keepT={};Object.values(byId).forEach(x=>{if(x.t)keepT[x.id]=x});byId=keepT;items.forEach(i=>byId[i.id]=i);tiles.stale=1;compute()}
+
+/* ================= back button ================= */
 window.goBack=()=>{
+  if(!$('#prog').hidden)return true;
   if($('#viewer').classList.contains('on')){closeViewer();return true}
   if($('#sheet').classList.contains('on')){closeSheet();return true}
+  if(!$('#onb').hidden&&onbI>0){onbI--;onbShow();return true}
+  const top=stack[stack.length-1];
+  if(top==='guide'&&G.sum){guideStep();return true}
+  if(top==='guide'&&G.i>0&&G.steps.length){G.i--;guideStep();return true}
+  if(top==='done'){goHome();return true}
   if(stack.length){closePage();return true}
   return false};
 
-/* ---------- start ---------- */
+/* ================= start ================= */
 $('#permBtn').onclick=()=>Android.requestPermission();
-$('#goClean').onclick=()=>{haptic();openClean()};
+$('#goGuide').onclick=()=>{haptic();openGuide()};
 $('#goSort').onclick=()=>{haptic();openSort()};
 window.onPermission=ok=>{if(ok)begin();else{$('#permNo').hidden=false}};
 let lastHome=0;
-window.onAnalyzed=(b,done,total)=>{b.forEach(r=>AN[r.id]=r);pct=Math.floor(done*100/total);
-  const now=performance.now();if(now-lastHome>1500&&!stack.length){lastHome=now;compute();showHome()}
+window.onAnalyzed=(b,done,total)=>{b.forEach(r=>{if(r)AN[r.id]=r});pct=Math.floor(done*100/total);
+  const now=performance.now();if(now-lastHome>1500&&!stack.length&&!$('#home').hidden){lastHome=now;compute();showHome()}
   else if(!stack.length)$('#pill').textContent='לומד '+pct+'%';
-  if(stack.includes('clean'))cBanner()};
+  if(stack.includes('clean'))analyzingBanner($('#cBanner'));if(stack.includes('guide'))analyzingBanner($('#gBanner'))};
 window.onAnalyzeDone=()=>{
   analyzing=false;ready=true;compute();
-  if(!stack.length){showHome();toast('סיימתי ללמוד את הגלריה.')}
-  if(stack.includes('clean')){cBanner();for(const id in R)if(isPre(+id)&&!CL.sel.has(+id))CL.sel.add(+id);cChips();if(CL.view==='grid')cShow(true);else cFoot()}
+  if(!stack.length&&!$('#home').hidden){showHome();toast('סיימתי ללמוד את הגלריה.')}
+  if(stack.includes('clean')){analyzingBanner($('#cBanner'));for(const id in R)if(byId[id]&&isPre(+id)&&!CL.main.has(+id)){CL.main.add(+id);CL.sel.add(+id)}cChips();if(CL.view==='grid')cShow(true);else cFoot()}
+  if(stack.includes('guide'))analyzingBanner($('#gBanner'));
   if(stack.includes('sort'))renderAlbums()};
 function begin(){
   try{items=JSON.parse(Android.scan())}catch(e){items=[]}
-  try{moved=JSON.parse(Android.moved?Android.moved():'{}')}catch(e){moved={}}
+  try{moved=JSON.parse(Android.moved())}catch(e){moved={}}
   byId={};items.forEach(i=>byId[i.id]=i);ready=false;compute();showHome();
   const imgIds=items.filter(i=>!i.v).map(i=>i.id);
   if(imgIds.length){analyzing=true;pct=0;Android.analyze(JSON.stringify(imgIds))}else{ready=true;compute();showHome()}
+  if(Date.now()-(+store.get('updAt')||0)>20*36e5)Android.checkUpdate();
 }
+function afterOnb(){if(Android.hasPermission())begin();else{$('#perm').hidden=false}}
+try{VER=JSON.parse(Android.version())}catch(e){}
 requestAnimationFrame(frame);
-if(Android.hasPermission())begin();else{$('#perm').hidden=false}
+if(store.get('onb')!=='1')showOnb(false);else afterOnb();
 </script>
 </body>
 </html>
