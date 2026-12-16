@@ -44,6 +44,8 @@ class MainActivity : ComponentActivity() {
     private val cancel = AtomicBoolean(false)
     @Volatile private var pendingMove: List<Pair<Long, String>>? = null
     @Volatile private var pendingTrash: List<Long>? = null
+    @Volatile private var pendingUndo: List<Pair<Long, String>>? = null
+    private val movesLock = Any()
 
     private val permLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -55,19 +57,25 @@ class MainActivity : ComponentActivity() {
             val ok = r.resultCode == Activity.RESULT_OK
             val trash = pendingTrash
             val move = pendingMove
+            val undo = pendingUndo
             pendingTrash = null
             pendingMove = null
+            pendingUndo = null
             if (trash != null) {
                 js("onTrashed($ok, ${JSONArray(trash)})")
             } else if (move != null) {
                 if (ok) io.execute { doMove(move) } else js("onMoved(false, 0)")
+            } else if (undo != null) {
+                if (ok) io.execute { doUndo(undo) } else js("onUndone(false, [])")
             }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         @Suppress("DEPRECATION")
-        window.statusBarColor = Color.parseColor("#FFE8D8")
+        window.statusBarColor = Color.parseColor("#F7F1EA")
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = Color.parseColor("#F7F1EA")
         web = WebView(this)
         setContentView(web)
 
@@ -143,7 +151,9 @@ class MainActivity : ComponentActivity() {
                 MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,
                 MediaStore.MediaColumns.RELATIVE_PATH,
                 MediaStore.MediaColumns.WIDTH,
-                MediaStore.MediaColumns.HEIGHT
+                MediaStore.MediaColumns.HEIGHT,
+                MediaStore.MediaColumns.DURATION,
+                MediaStore.MediaColumns.IS_FAVORITE
             )
             try {
                 contentResolver.query(col, proj, null, null, "${MediaStore.MediaColumns.DATE_ADDED} DESC")?.use { c ->
@@ -163,6 +173,8 @@ class MainActivity : ComponentActivity() {
                                 .put("p", c.getString(6) ?: "")
                                 .put("w", c.getInt(7))
                                 .put("h", c.getInt(8))
+                                .put("du", if (c.isNull(9)) 0 else c.getLong(9))
+                                .put("f", if (c.isNull(10)) 0 else c.getInt(10))
                         )
                     }
                 }
@@ -188,13 +200,14 @@ class MainActivity : ComponentActivity() {
             val id = ids.getLong(i)
             val key = id.toString()
             var r = cache.optJSONObject(key)
-            if (r == null) {
+            if (r == null || (!r.has("lu") && !r.has("err"))) {
                 r = JSONObject().put("id", id)
                 try {
                     val bmp = soft(contentResolver.loadThumbnail(uriOf(id), Size(256, 256), null))
-                    r.put("h", dhash(bmp)).put("bl", sharpness(bmp))
+                    val st = stats(bmp)
+                    r.put("h", dhash(bmp)).put("bl", st[0]).put("lu", st[1]).put("sd", st[2])
                     val labels = Tasks.await(labeler.process(InputImage.fromBitmap(bmp, 0)))
-                    r.put("l", JSONArray(labels.take(5).map { it.text }))
+                    r.put("l", JSONArray(labels.take(6).map { it.text }))
                 } catch (e: Exception) {
                     r.put("err", 1)
                 }
@@ -227,13 +240,19 @@ class MainActivity : ComponentActivity() {
         return java.lang.Long.toHexString(h).padStart(16, '0')
     }
 
-    private fun sharpness(src: Bitmap): Int {
+    // [sharpness (Laplacian variance), mean luminance 0-255, luminance spread]
+    private fun stats(src: Bitmap): IntArray {
         val w = 128
         val h = (src.height * 128 / src.width.coerceAtLeast(1)).coerceIn(32, 256)
         val b = Bitmap.createScaledBitmap(src, w, h, true)
         val px = IntArray(w * h)
         b.getPixels(px, 0, w, 0, 0, w, h)
         val g = IntArray(w * h) { lum(px[it]) }
+        var ls = 0.0
+        var lq = 0.0
+        for (v in g) { ls += v; lq += v.toDouble() * v }
+        val lu = ls / g.size
+        val sd = Math.sqrt((lq / g.size - lu * lu).coerceAtLeast(0.0))
         var sum = 0.0
         var sq = 0.0
         var n = 0
@@ -244,9 +263,9 @@ class MainActivity : ComponentActivity() {
             sq += l.toDouble() * l
             n++
         }
-        if (n == 0) return 0
+        if (n == 0) return intArrayOf(0, lu.toInt(), sd.toInt())
         val mean = sum / n
-        return (sq / n - mean * mean).toInt()
+        return intArrayOf((sq / n - mean * mean).toInt(), lu.toInt(), sd.toInt())
     }
 
     // ---------- move into albums (system asks the user first) ----------
@@ -267,17 +286,86 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // where each photo was before we moved it, so "בטל סידור" can put it back
+    private fun movesFile() = File(filesDir, "moves.json")
+    private fun loadMoves(): JSONObject = synchronized(movesLock) {
+        try { JSONObject(movesFile().readText()) } catch (e: Exception) { JSONObject() }
+    }
+    private fun saveMoves(m: JSONObject) = synchronized(movesLock) {
+        try { movesFile().writeText(m.toString()) } catch (e: Exception) { }
+    }
+
+    private fun currentPath(id: Long): String? = try {
+        contentResolver.query(uriOf(id), arrayOf(MediaStore.MediaColumns.RELATIVE_PATH), null, null, null)
+            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+    } catch (e: Exception) { null }
+
     private fun doMove(list: List<Pair<Long, String>>) {
         var ok = 0
+        val moves = loadMoves()
         for ((id, album) in list) {
+            val key = id.toString()
+            val had = moves.has(key)
+            if (!had) {
+                val cur = currentPath(id)
+                if (cur != null && !cur.contains("סדר לי/")) moves.put(key, cur)
+            }
             try {
                 val cv = ContentValues().apply {
                     put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/סדר לי/$album/")
                 }
                 if (contentResolver.update(uriOf(id), cv, null, null) > 0) ok++
-            } catch (e: Exception) { }
+                else if (!had) moves.remove(key)
+            } catch (e: Exception) {
+                if (!had) moves.remove(key)
+            }
         }
+        saveMoves(moves)
         js("onMoved(true, $ok)")
+    }
+
+    // ---------- undo: move photos back to where they were ----------
+    private fun requestUndo(json: String) {
+        val arr = JSONArray(json)
+        val list = ArrayList<Pair<Long, String>>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            list.add(o.getLong("id") to o.getString("to"))
+        }
+        if (list.isEmpty()) { js("onUndone(true, [])"); return }
+        try {
+            val pi = MediaStore.createWriteRequest(contentResolver, list.map { uriOf(it.first) })
+            pendingUndo = list
+            runOnUiThread { senderLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build()) }
+        } catch (e: Exception) {
+            js("onUndone(false, [])")
+        }
+    }
+
+    private fun setPath(id: Long, path: String): Boolean = try {
+        val cv = ContentValues().apply { put(MediaStore.MediaColumns.RELATIVE_PATH, path) }
+        contentResolver.update(uriOf(id), cv, null, null) > 0
+    } catch (e: Exception) { false }
+
+    private fun doUndo(list: List<Pair<Long, String>>) {
+        val moves = loadMoves()
+        val done = JSONArray()
+        for ((id, to0) in list) {
+            val to = if (to0.endsWith("/")) to0 else "$to0/"
+            var dest = to
+            var ok = setPath(id, to)
+            if (!ok) {
+                // some places (like WhatsApp's own folder) can't be written back to
+                dest = "Pictures/" + to.trimEnd('/').substringAfterLast('/') + "/"
+                ok = setPath(id, dest)
+            }
+            if (ok) {
+                moves.remove(id.toString())
+                done.put(JSONObject().put("id", id).put("p", dest))
+            }
+        }
+        saveMoves(moves)
+        js("onUndone(true, $done)")
     }
 
     // ---------- trash (system asks the user first, 30 days to restore) ----------
@@ -302,6 +390,8 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun stop() { cancel.set(true) }
         @JavascriptInterface fun move(json: String) { requestMove(json) }
         @JavascriptInterface fun trash(json: String) { requestTrash(json) }
+        @JavascriptInterface fun moved(): String = loadMoves().toString()
+        @JavascriptInterface fun undoMove(json: String) { requestUndo(json) }
         @JavascriptInterface fun haptic() {
             runOnUiThread { web.performHapticFeedback(HapticFeedbackConstants.CONFIRM) }
         }

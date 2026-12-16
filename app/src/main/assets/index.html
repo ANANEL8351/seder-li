@@ -7,547 +7,759 @@
 <style>
 @font-face{font-family:Rubik;src:url(fonts/Rubik-Regular.ttf);font-weight:400}
 @font-face{font-family:Rubik;src:url(fonts/Rubik-Bold.ttf);font-weight:700}
-:root{--ink:#2b1d16;--muted:#6e554a;--coral:#f25f4c}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f7f1ea;--ink:#2a1f19;--muted:#8d7b70;--card:#fffaf5;--chip:#efe5db;--acc:#c75a3c;--del:#b83d2b;--delbg:#f6e1da;--line:#e8ddd2;
+ --shadow:0 1px 2px rgba(80,40,20,.06),0 8px 22px rgba(80,40,20,.06)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 [hidden]{display:none!important}
-body{font-family:Rubik,sans-serif;color:var(--ink);overflow:hidden;background:#fff6ec;user-select:none;-webkit-user-select:none}
-button{font-family:Rubik,sans-serif;cursor:pointer}
-.bg{position:fixed;inset:0;overflow:hidden;z-index:0}
-.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.8;animation:drift 16s ease-in-out infinite alternate}
-.b1{width:460px;height:460px;background:#ffb08a;top:-140px;right:-120px}
-.b2{width:420px;height:420px;background:#7fd8c9;bottom:-60px;left:-160px;animation-duration:20s}
-.b3{width:320px;height:320px;background:#ffd36e;top:35%;right:-80px;animation-duration:13s}
-.b4{width:280px;height:280px;background:#ff8f86;top:22%;left:-90px;animation-duration:18s;opacity:.55}
-@keyframes drift{to{transform:translate(60px,80px) scale(1.15)}}
-#fx{position:fixed;inset:0;z-index:40;pointer-events:none}
-.app{position:relative;z-index:2;max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;align-items:center;padding:16px 16px 16px}
-.top{width:100%;display:flex;align-items:center;gap:8px;min-height:40px}
-.top .sp{flex:1}
-.pill{font-size:14px;font-weight:700;background:rgba(255,255,255,.65);backdrop-filter:blur(10px);padding:7px 14px;border-radius:99px;color:#b4552f;white-space:nowrap}
+body{font-family:Rubik,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;font-size:16px;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scr{position:fixed;top:0;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
+.page{z-index:5;transform:translateX(-100%);transition:transform .32s cubic-bezier(.3,1,.4,1);visibility:hidden}
+.page.on{transform:none;visibility:visible}
+/* top bar */
+.bar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;min-height:62px}
+.back{width:40px;height:40px;border-radius:50%;background:var(--chip);display:grid;place-items:center;flex:none}
+.bar h2{font-size:22px;font-weight:700;line-height:1.15}
+.bar p{font-size:16px;color:var(--muted);margin-top:2px}
+.bar .grow{flex:1;min-width:0}
+/* buttons */
+.btn{display:block;width:100%;padding:16px;border-radius:18px;font-size:18px;font-weight:700;background:var(--acc);color:#fff;box-shadow:0 8px 20px rgba(199,90,60,.22);transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;box-shadow:none}
+.btn.soft{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.btn.line{background:transparent;color:var(--acc);box-shadow:none;border:1.5px solid var(--line)}
+.link{color:var(--acc);font-weight:700;padding:8px 4px}
+.foot{padding:10px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(247,241,234,0),var(--bg) 30%)}
+/* home */
+#home{overflow-y:auto;padding:0 18px 26px}
+.htop{display:flex;align-items:center;justify-content:space-between;padding-top:18px;min-height:56px}
+.logo{font-size:22px;font-weight:700}
+.pill{font-size:16px;color:var(--muted);background:var(--chip);padding:6px 12px;border-radius:99px;white-space:nowrap}
 .pill:empty{display:none}
-.pill.green{color:#148a7a}
-.back{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.75);display:grid;place-items:center;visibility:hidden}
-.back svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-h1{font-size:28px;font-weight:700;text-align:center;margin-top:4px}
-.sub{font-size:16px;color:var(--muted);margin-top:4px;text-align:center;min-height:22px}
-#stage{position:relative;flex:1;width:100%;touch-action:none;min-height:180px}
-.halo{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,240,225,.6) 40%,rgba(255,255,255,0) 70%);animation:breathe 4s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.06)}}
-.ring{position:absolute;border:1.5px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;box-shadow:0 0 18px rgba(255,180,140,.5)}
-.t{position:absolute;left:0;top:0;width:50px;height:50px;border-radius:14px;object-fit:cover;border:2.5px solid #fff;background:#ffe4d2;box-shadow:0 6px 16px rgba(140,70,30,.25);will-change:transform,opacity;pointer-events:none}
-.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;opacity:0;transform:scale(.9);transition:all .6s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
-.msg.on{opacity:1;transform:none}
-.msg b{font-size:44px;font-weight:700;color:var(--coral);line-height:1.1}
-.msg span{font-size:18px;font-weight:700;margin-top:6px}
-.msg small{font-size:15px;color:var(--muted);margin-top:8px}
-.panel{width:100%}
-.actions{display:flex;flex-direction:column;gap:10px}
-.btn{width:100%;padding:16px;font-size:19px;font-weight:700;border:0;border-radius:18px;color:#fff;background:linear-gradient(135deg,#ff8a5c,#f25f4c);box-shadow:0 10px 26px rgba(242,95,76,.35);transition:transform .15s,opacity .3s}
-.btn.ghost{background:rgba(255,255,255,.75);color:#d2452f;box-shadow:0 6px 20px rgba(140,70,30,.1);border:1px solid rgba(255,255,255,.95)}
-.btn.red{background:linear-gradient(135deg,#ef6a55,#d63c33)}
-.btn.teal{background:linear-gradient(135deg,#2cc2ac,#14917f);box-shadow:0 10px 26px rgba(20,145,127,.3)}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.45}
-.hint{font-size:15px;color:var(--muted);text-align:center;line-height:1.45}
-.hint:empty{display:none}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.f{position:relative;background:rgba(255,255,255,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:18px;padding:9px 4px 8px;text-align:center;font-size:15px;font-weight:700;line-height:1.2;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .3s;box-shadow:0 6px 20px rgba(140,70,30,.08)}
-.f .ic{width:38px;height:38px;margin:0 auto 3px;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:var(--c)}
-.f .ic img{width:100%;height:100%;object-fit:cover}
-.f svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.f .n{font-size:19px;color:var(--c)}
-.f .z{font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
-.f.pop{transform:scale(1.1);box-shadow:0 0 0 3px var(--c),0 10px 30px var(--c)}
-.f.empty{opacity:.45}
-#bMain{margin-top:10px}
-/* pages */
-.page{position:fixed;inset:0;z-index:10;background:#fff8f1;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .38s cubic-bezier(.3,1,.4,1);max-width:480px;margin:0 auto}
-.page.on{transform:none}
-.ph{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
-.ph .back{visibility:visible;background:#fff;box-shadow:0 2px 10px rgba(140,70,30,.12)}
-.ph h2{font-size:21px;font-weight:700}
-.ph p{font-size:14px;color:var(--muted);margin-top:2px}
-.tools{display:flex;gap:4px;padding:0 12px 6px}
-.link{background:none;border:0;font-size:15px;font-weight:700;color:#b4552f;padding:6px 8px}
-.thumbs{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 6px 12px;align-content:start}
-.th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#ffe4d2}
-.th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.th .mk{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.22);display:grid;place-items:center}
-.th .mk svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
-.th.sel .mk{background:var(--mc)}
-.th.sel .mk svg{opacity:1}
-.th.sel::after{content:'';position:absolute;inset:0;border:3px solid var(--mc);border-radius:12px;pointer-events:none}
-.th .badge{position:absolute;bottom:6px;right:6px;font-size:12px;font-weight:700;background:#1fae9b;color:#fff;padding:3px 8px;border-radius:99px}
-.th .vd{position:absolute;bottom:6px;left:6px;font-size:12px;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:7px}
-.th.gs{margin-top:10px}
-.bar{padding:12px 16px 18px;background:rgba(255,255,255,.95);box-shadow:0 -6px 20px rgba(140,70,30,.08)}
-.empty-note{grid-column:1/-1;text-align:center;padding:60px 20px;font-size:17px;color:var(--muted)}
-/* sheet */
-.veil{position:fixed;inset:0;z-index:20;background:rgba(43,29,22,.38);opacity:0;pointer-events:none;transition:opacity .3s}
-.veil.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:480px;margin:0 auto;background:#fff8f1;border-radius:26px 26px 0 0;padding:26px 20px 22px;transform:translateY(105%);transition:transform .38s cubic-bezier(.3,1.2,.4,1)}
-.sheet.on{transform:none}
-.sheet h3{font-size:23px;font-weight:700;margin-bottom:8px}
-.sheet p{font-size:16px;color:var(--muted);margin-bottom:16px;line-height:1.5}
-.sheet .row{display:flex;gap:10px;margin-top:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.chip{padding:8px 12px;border-radius:99px;border:1.5px solid var(--c);color:var(--c);font-size:15px;font-weight:700;background:#fff}
-.chip.on{background:var(--c);color:#fff}
+#stage{position:relative;height:270px;margin-top:6px;touch-action:none}
+#stage .t{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:9px;object-fit:cover;background:var(--chip);border:1.5px solid #fffaf5;will-change:transform,opacity;pointer-events:none}
+#stage .floor{position:absolute;left:50%;bottom:6px;width:170px;height:22px;margin-left:-85px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,60,30,.16),rgba(120,60,30,0))}
+.big{text-align:center;margin-top:4px}
+.big b{display:block;font-size:40px;font-weight:700;color:var(--acc);line-height:1.1}
+.big span{display:block;font-size:17px;color:var(--muted);margin-top:6px;line-height:1.4}
+.acts{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.acard{display:flex;align-items:center;gap:14px;text-align:right;width:100%;background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.acard .ic{width:46px;height:46px;border-radius:14px;background:var(--chip);color:var(--acc);display:grid;place-items:center;flex:none}
+.acard.main{background:var(--acc);color:#fff;box-shadow:0 10px 24px rgba(199,90,60,.25)}
+.acard.main .ic{background:rgba(255,255,255,.18);color:#fff}
+.acard b{display:block;font-size:19px}
+.acard small{display:block;font-size:16px;opacity:.8;margin-top:2px}
+.acard:disabled{opacity:.5}
+.note{font-size:16px;color:var(--muted);text-align:center;line-height:1.5;margin-top:16px}
+.note:empty{display:none}
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 14px;border-radius:99px;background:var(--chip);font-size:16px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg)}
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:4px;margin:0 16px 8px;flex:none}
+.seg button{flex:1;padding:9px 4px;border-radius:10px;font-size:16px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(80,40,20,.1)}
+.banner{margin:0 16px 8px;padding:10px 14px;border-radius:14px;background:var(--card);color:var(--muted);font-size:16px;line-height:1.4;flex:none}
+.banner:empty{display:none}
+.body{position:relative;flex:1;min-height:0}
+/* gallery grid (virtual) */
+.ghost{position:absolute;top:0;bottom:0;left:0;right:0}
+.gsc{position:absolute;top:0;bottom:0;left:0;right:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.gsp{position:relative;width:100%}
+.grow-r,.ghead{position:absolute;left:0;right:0}
+.ghead{display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--bg)}
+.ghead b{font-size:17px}
+.ghead span{color:var(--muted);font-weight:400;font-size:16px}
+.ghead button{color:var(--acc);font-weight:700;padding:8px 0}
+.stick{position:absolute;top:0;left:0;right:0;z-index:2;pointer-events:none}
+.stick .ghead{position:static;pointer-events:auto;box-shadow:0 6px 10px -8px rgba(80,40,20,.25)}
+.cell{position:absolute;top:0;overflow:hidden;background:var(--chip)}
+.cell img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cell .ck{position:absolute;top:5px;left:5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.18);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.cell .ck svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cell.on .ck{background:var(--del)}
+.cell.on .ck svg{opacity:1}
+.del .cell.on img{opacity:.62}
+.del .cell.on::after{content:'';position:absolute;top:0;bottom:0;left:0;right:0;border:2.5px solid var(--del);pointer-events:none}
+.keep .cell:not(.on) img{opacity:.35}
+.keep .cell.on .ck{background:var(--acc)}
+.cell .rs{position:absolute;bottom:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(30,20,15,.55);color:#fff;display:grid;place-items:center}
+.cell .rs svg{width:15px;height:15px;stroke-width:2.2}
+.cell .kp{position:absolute;bottom:4px;right:4px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;padding:2px 8px;border-radius:99px}
+.cell .du{position:absolute;bottom:4px;left:4px;color:#fff;font-size:15px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.cell .fav{position:absolute;top:6px;right:6px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.cell .fav svg{width:18px;height:18px;fill:#fff;stroke:#fff}
+.empty{position:absolute;top:0;left:0;right:0;text-align:center;padding:70px 30px;color:var(--muted);font-size:17px;line-height:1.5}
+/* stacks */
+.list{position:absolute;top:0;bottom:0;left:0;right:0;overflow-y:auto;padding:4px 16px 20px}
+.mstack{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.mstack h4{font-size:18px}
+.mstack p{color:var(--muted);margin-top:2px}
+.strip{display:flex;gap:4px;overflow-x:auto;margin:12px -14px 12px;padding:0 14px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip img{flex:none;width:68px;height:68px;border-radius:10px;object-fit:cover;background:var(--chip)}
+.mrow{display:flex;gap:10px}
+.mrow .btn{padding:12px;font-size:16px;box-shadow:none}
+/* swipe */
+.swp{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;padding:6px 20px 8px}
+.swc{position:relative;flex:1;width:100%;min-height:0}
+.card{position:absolute;top:0;bottom:0;left:0;right:0;border-radius:24px;overflow:hidden;background:var(--chip);box-shadow:0 14px 34px rgba(80,40,20,.18);touch-action:none}
+.card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.card .cap{position:absolute;bottom:0;left:0;right:0;padding:40px 16px 14px;color:#fff;background:linear-gradient(rgba(0,0,0,0),rgba(20,12,8,.7));font-size:17px;line-height:1.35}
+.card .cap small{display:block;font-size:16px;opacity:.85}
+.card .tag{position:absolute;top:18px;padding:8px 14px;border-radius:12px;font-size:20px;font-weight:700;border:3px solid;opacity:0;background:rgba(255,250,245,.85)}
+.card .tag.k{right:18px;color:#3d6b4a;border-color:#3d6b4a}
+.card .tag.d{left:18px;color:var(--del);border-color:var(--del)}
+.card.under{transform:scale(.95) translateY(10px);opacity:.7}
+.swb{display:flex;gap:12px;width:100%;margin-top:12px}
+.swb .btn{padding:14px;font-size:17px}
+.swn{color:var(--muted);margin-top:8px;min-height:22px}
+/* albums */
+.alb{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:var(--card);border-radius:18px;padding:10px;box-shadow:var(--shadow);margin-bottom:10px}
+.mos{width:74px;height:74px;border-radius:12px;overflow:hidden;display:flex;flex-wrap:wrap;flex:none;background:var(--chip)}
+.mos img{width:37px;height:37px;object-fit:cover;display:block}
+.mos.one img{width:74px;height:74px}
+.alb b{display:block;font-size:18px}
+.alb small{display:block;color:var(--muted);font-size:16px;margin-top:3px}
+.alb .grow{flex:1;min-width:0}
+.alb .chev{color:var(--muted)}
+.undo{display:flex;align-items:center;gap:12px;background:var(--chip);border-radius:16px;padding:12px 14px;margin-bottom:12px;line-height:1.35}
+.undo .grow{flex:1}
 /* viewer */
-.viewer{position:fixed;inset:0;z-index:30;background:rgba(20,14,10,.94);display:none;place-items:center}
-.viewer.on{display:grid}
-.viewer img{max-width:100%;max-height:100%}
-.toast{position:fixed;bottom:22px;left:50%;z-index:35;transform:translate(-50%,40px);opacity:0;background:rgba(43,29,22,.9);color:#fff;padding:13px 18px;border-radius:16px;font-size:16px;text-align:center;width:min(90%,440px);transition:all .5s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.viewer{position:fixed;top:0;bottom:0;left:0;right:0;z-index:30;background:#1d1612;display:none;flex-direction:column;color:#fff}
+.viewer.on{display:flex}
+.vtop{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.vtop .back{background:rgba(255,255,255,.12);color:#fff}
+.vtop .grow{flex:1;font-size:16px;line-height:1.35}
+.vtop small{display:block;opacity:.7;font-size:16px}
+.vimg{flex:1;min-height:0;display:flex;gap:4px;padding:0 4px}
+.vimg figure{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+.vimg img{width:100%;height:100%;object-fit:contain}
+.vimg figcaption{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink);font-weight:700;padding:4px 12px;border-radius:99px;font-size:16px;white-space:nowrap}
+.vimg figcaption.d{background:var(--del);color:#fff}
+.vbot{display:flex;gap:10px;padding:12px 16px calc(18px + env(safe-area-inset-bottom))}
+.vbot .btn{padding:14px;font-size:17px}
+.vbot .btn.soft{background:rgba(255,255,255,.12);color:#fff}
+/* sheet */
+.veil{position:fixed;top:0;bottom:0;left:0;right:0;z-index:20;background:rgba(42,31,25,.4);opacity:0;pointer-events:none;transition:opacity .25s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.3,1.1,.4,1);max-height:88%;overflow-y:auto}
+.sheet.on{transform:none}
+.sheet h3{font-size:22px;margin-bottom:8px}
+.sheet p{color:var(--muted);line-height:1.5;margin-bottom:14px}
+.sheet .chips{flex-wrap:wrap;padding:0 0 14px;overflow:visible}
+.sheet .chip{border:1.5px solid var(--line);background:var(--card)}
+.sheet .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sheet .btn+.btn{margin-top:10px}
+.toast{position:fixed;bottom:96px;left:50%;z-index:40;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:16px;text-align:center;width:min(90%,440px);line-height:1.4;transition:all .3s;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 </style>
 </head>
 <body>
-<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
-<canvas id="fx"></canvas>
 
-<div class="app">
-  <div class="top">
-    <button class="back" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <span class="pill" id="pill"></span>
-    <span class="sp"></span>
-    <span class="pill green" id="savedPill"></span>
+<!-- permission -->
+<div class="scr" id="perm" hidden>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px;text-align:center">
+    <div class="logo" style="font-size:30px">סדר לי</div>
+    <p class="note" style="font-size:18px">כדי לסדר ולפנות מקום, אני צריך לראות את התמונות.</p>
+    <p class="note">הכל קורה בתוך הטלפון. שום תמונה לא יוצאת ממנו, ושום דבר לא נמחק בלי אישור כפול שלך.</p>
+    <p class="note" id="permNo" hidden>בלי גישה אי אפשר להתחיל. אפשר ללחוץ שוב ולאשר.</p>
   </div>
-  <h1 id="title">הגלריה שלך</h1>
-  <p class="sub" id="sub"></p>
-  <div id="stage">
-    <div class="halo" id="halo"></div>
-    <div class="ring" id="r1"></div><div class="ring" id="r2"></div>
-    <div class="msg" id="msg"><b id="msgBig"></b><span id="msgLine"></span><small id="msgSmall"></small></div>
+  <div class="foot"><button class="btn" id="permBtn">אפשר גישה לתמונות</button></div>
+</div>
+
+<!-- home -->
+<div class="scr" id="home" hidden>
+  <div class="htop"><span class="logo">סדר לי</span><span class="pill" id="pill"></span></div>
+  <div id="stage"><div class="floor"></div></div>
+  <div class="big"><b id="bigN">&nbsp;</b><span id="bigT"></span></div>
+  <div class="acts">
+    <button class="acard main" id="goClean"><span class="ic" data-i="trash"></span><span><b>פנה מקום</b><small id="cleanSub">עוברים יחד על מה שמיותר</small></span></button>
+    <button class="acard" id="goSort"><span class="ic" data-i="folder"></span><span><b>סדר לאלבומים</b><small id="sortSub">משפחה, טיולים, מסמכים ועוד</small></span></button>
   </div>
-  <div class="panel">
-    <div class="actions" id="actions">
-      <button class="btn" id="bSort">סדר לי</button>
-      <button class="btn ghost" id="bClean">פנה מקום</button>
-      <p class="hint" id="hint"></p>
+  <p class="note" id="homeNote"></p>
+</div>
+
+<!-- clean -->
+<div class="scr page" id="clean">
+  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2>פנה מקום</h2><p id="cleanHint">מסומן = יעבור לפח. נגיעה מבטלת</p></div></div>
+  <div class="chips" id="cChips"></div>
+  <div class="seg" id="cSeg"><button data-v="grid" class="on">רשת</button><button data-v="stacks">לפי חודש</button><button data-v="swipe">אחת אחת</button></div>
+  <p class="banner" id="cBanner"></p>
+  <div class="body">
+    <div class="ghost" id="cGrid"></div>
+    <div class="list" id="cStacks" hidden></div>
+    <div class="swp" id="cSwipe" hidden>
+      <div class="swc" id="swc"></div>
+      <p class="swn" id="swn"></p>
+      <div class="swb"><button class="btn soft" id="swKeep">השאר</button><button class="btn line" id="swDel">לפח</button></div>
     </div>
-    <div class="cards" id="cards" hidden></div>
-    <button class="btn" id="bMain" hidden></button>
   </div>
+  <div class="foot"><button class="btn" id="cGo"></button></div>
 </div>
 
-<div class="page" id="page">
-  <div class="ph">
-    <button class="back" id="pBack" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <div><h2 id="pTitle"></h2><p id="pSub"></p></div>
-  </div>
-  <div class="tools"><button class="link" id="selAll">סמן הכל</button><button class="link" id="selNone">נקה סימון</button></div>
-  <div class="thumbs" id="thumbs"></div>
-  <div class="bar"><button class="btn" id="pAct"></button></div>
+<!-- albums -->
+<div class="scr page" id="sort">
+  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2>סדר לאלבומים</h2><p id="sortHint">לחיצה על אלבום מראה מה יש בו</p></div></div>
+  <p class="banner" id="sBanner"></p>
+  <div class="body"><div class="list" id="albums"></div></div>
+  <div class="foot"><button class="btn" id="sGo">שמור את האלבומים בגלריה</button></div>
 </div>
 
+<!-- one album -->
+<div class="scr page" id="album">
+  <div class="bar"><button class="back" data-back aria-label="חזרה" data-i="back"></button><div class="grow"><h2 id="aTitle"></h2><p>מסומן = ייכנס לאלבום. נגיעה מוציאה</p></div></div>
+  <div class="body"><div class="ghost" id="aGrid"></div></div>
+  <div class="foot"><button class="btn" id="aGo"></button></div>
+</div>
+
+<div class="viewer" id="viewer">
+  <div class="vtop"><button class="back" id="vClose" aria-label="סגור" data-i="close"></button><div class="grow"><b id="vWhy"></b><small id="vWhen"></small></div></div>
+  <div class="vimg" id="vImg"></div>
+  <div class="vbot" id="vBot"></div>
+</div>
 <div class="veil" id="veil"></div>
-<div class="sheet" id="sheet"><h3 id="sTitle"></h3><p id="sText"></p><div class="chips" id="chips"></div>
-  <button class="btn" id="sYes"></button>
-  <div class="row"><button class="btn ghost" id="sNo">ביטול</button></div>
-</div>
-<div class="viewer" id="viewer"><img id="vImg" alt=""></div>
+<div class="sheet" id="sheet"><h3 id="shT"></h3><p id="shP"></p><div class="chips" id="shC"></div><button class="btn" id="shYes"></button><button class="btn soft" id="shNo">ביטול</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $=s=>document.querySelector(s);
 const MEM={};const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return MEM[k]}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){MEM[k]=v}}};
+
+/* ---------- icons ---------- */
 const ICON={
- users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.8.7 3 2.6 3.5 5.2"/>',
- plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
- food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
- doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
- phone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
- video:'<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/>',
- paw:'<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.05Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
- party:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
- grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
- copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/>',
- blur:'<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>',
- chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+ back:'<path d="M9 5l7 7-7 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="M15 5l-7 7 7 7"/>',
  trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
- check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/>',
+ burst:'<rect x="3" y="7" width="12" height="12" rx="2"/><path d="M7 4h11a2 2 0 0 1 2 2v11"/>',
+ blur:'<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ pocket:'<path d="M5 4h14v9a7 7 0 0 1-14 0z"/><path d="M9 4v4h6V4"/>',
+ phone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+ video:'<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ heart:'<path d="M12 21s-7.5-4.6-9.3-9.4C1.5 8.4 3.6 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.4 4.3 6.6C19.5 16.4 12 21 12 21z"/>'
 };
-const svg=k=>'<svg viewBox="0 0 24 24">'+ICON[k]+'</svg>';
-const CATS=[
- {k:'people',n:'משפחה',c:'#ff6f61',i:'users'},
- {k:'travel',n:'טיולים',c:'#1fae9b',i:'plane'},
- {k:'food',n:'אוכל',c:'#f0a020',i:'food'},
- {k:'docs',n:'מסמכים',c:'#4a86c5',i:'doc'},
- {k:'shots',n:'צילומי מסך',c:'#8aa64a',i:'phone'},
- {k:'video',n:'סרטונים',c:'#c4689f',i:'video'},
- {k:'animals',n:'חיות',c:'#b07a4a',i:'paw'},
- {k:'events',n:'אירועים',c:'#e0793a',i:'party'},
- {k:'other',n:'שונות',c:'#9a8478',i:'grid'}];
-const GROUPS=[
- {k:'dups',n:'כפולות',c:'#e2504a',i:'copy'},
- {k:'blur',n:'מטושטשות',c:'#e0793a',i:'blur'},
- {k:'oldshots',n:'צילומי מסך ישנים',c:'#8aa64a',i:'phone'},
- {k:'bigvid',n:'סרטונים כבדים',c:'#c4689f',i:'video'},
- {k:'wa',n:'וואטסאפ ישן',c:'#1fae9b',i:'chat'},
- {k:'all',n:'הכל ביחד',c:'#d2452f',i:'trash'}];
-const WORDS={
- docs:'paper,receipt,poster,menu,newspaper,document,text,font,handwriting,passport,ticket,book,paper money,money,credit card,whiteboard,blackboard,brochure,calendar,envelope,notebook,letter,id card,business card',
- food:'food,cuisine,dessert,pizza,cake,bread,fruit,vegetable,coffee,cookie,juice,wine,pasta,sushi,hot dog,hamburger,sandwich,salad,soup,meal,dish,breakfast,dinner,lunch,cupcake,chocolate,ice cream,candy,cheese,egg,beer,cocktail,drink,tableware,bakery,cutlery,baked goods,fast food,seafood,meat,noodle,pie,pancake,waffle,doughnut,muffin,cookware',
- animals:'dog,cat,bird,pet,horse,fish,animal,butterfly,insect,cattle,sheep,rabbit,duck,turtle,lion,elephant,monkey,bear,zoo,crab,shell,squirrel,dinosaur,goat,pig,chicken,parrot,penguin,giraffe,tiger,camel,dolphin,whale',
- events:'party,wedding,balloon,fireworks,christmas,concert,stage,musical instrument,dance,event,celebration,gift,candle,flag,graduation,costume,carnival,bride,groom,veil,birthday,cake topper,confetti,crowd',
- people:'selfie,smile,baby,child,person,people,team,dude,toddler,skin,lipstick,hug,beard,eyelash,hair,moustache,face,girl,boy,woman,man,family,fun,muscle,hand,cool,sitting,standing',
- travel:'beach,sky,mountain,lake,river,sea,ocean,waterfall,skyscraper,monument,tower,bridge,airplane,pier,sunset,desert,forest,building,statue,church,temple,castle,ferris wheel,cliff,island,pool,swimming pool,surfboard,boat,cathedral,palace,canyon,glacier,rainbow,cloud,lighthouse,road,garden,flower,tree,leisure,vacation,camping,tent,snow,ski,hotel,resort,airport,train,mosque,fountain,park,city,landmark,harbor,marina,river bank,sand,wave,shore,hill,valley,field,plant,nature,outdoor,ruins,bench'};
-const LMAP={};Object.entries(WORDS).forEach(([k,v])=>v.split(',').forEach(w=>LMAP[w.trim()]=k));
+const svg=(k,c)=>'<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24">'+ICON[k]+'</svg>';
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
+
+/* ---------- tuning (may need adjusting after real-phone feedback) ---------- */
+const T={blur:30,dark:38,bright:232,uniform:12,accDark:16,bigVid:80e6,shortVid:2500,oldShot:30,waOld:30,dupDist:4,dupWin:20*60e3,burstGap:4000,burstDist:18};
+
+/* ---------- labels → albums ---------- */
+const W=s=>new Set(s.split(','));
+const L={
+ selfie:W('selfie'),
+ kids:W('baby,child,toddler,infant,stroller,toy,crib,playground'),
+ closeup:W('selfie,smile,baby,beard,eyelash,lipstick,moustache,skin,hair,child,toddler,face,eyebrow'),
+ people:W('smile,person,people,team,dude,skin,lipstick,hug,beard,eyelash,hair,moustache,face,girl,boy,woman,man,family,fun,muscle,sitting,standing,crowd,bride,groom'),
+ receipt:W('receipt,paper money,money,credit card,invoice,bill,cash'),
+ docs:W('paper,poster,menu,newspaper,document,text,font,handwriting,passport,ticket,book,whiteboard,blackboard,brochure,calendar,envelope,notebook,letter,id card,business card,printing'),
+ water:W('beach,sea,ocean,swimming pool,pool,wave,surfboard,swimwear,shore,sand,lake,river,waterfall,boat,marina,harbor,pier,surfing,water'),
+ food:W('food,cuisine,dessert,pizza,cake,bread,fruit,vegetable,coffee,cookie,juice,wine,pasta,sushi,hot dog,hamburger,sandwich,salad,soup,meal,dish,breakfast,dinner,lunch,cupcake,chocolate,ice cream,candy,cheese,egg,beer,cocktail,drink,tableware,bakery,cutlery,baked goods,fast food,seafood,meat,noodle,pie,pancake,waffle,doughnut,muffin,cookware'),
+ animals:W('dog,cat,bird,pet,horse,fish,animal,butterfly,insect,cattle,sheep,rabbit,duck,turtle,lion,elephant,monkey,bear,zoo,crab,squirrel,goat,pig,chicken,parrot,penguin,giraffe,tiger,camel,dolphin,whale'),
+ events:W('party,wedding,balloon,fireworks,christmas,concert,stage,musical instrument,dance,event,celebration,gift,candle,flag,graduation,costume,carnival,veil,birthday,confetti,synagogue'),
+ trips:W('skyscraper,monument,tower,bridge,airplane,building,statue,church,temple,castle,ferris wheel,cathedral,palace,lighthouse,road,hotel,resort,airport,train,mosque,fountain,city,landmark,ruins,vacation,camping,tent,ski,leisure,bench,amusement park'),
+ nature:W('sky,mountain,sunset,desert,forest,cliff,island,canyon,glacier,rainbow,cloud,garden,flower,tree,snow,park,hill,valley,field,plant,nature,outdoor,grass,leaf,moon'),
+ greet:W('poster,font,text,flower,cartoon,illustration,art,pattern,rose,heart,petal,bouquet,paper,handwriting,comics,flag')
+};
+const ALB=[
+ {k:'people',n:'משפחה ואנשים'},{k:'selfie',n:'סלפי'},{k:'kids',n:'ילדים ותינוקות'},
+ {k:'trips',n:'טיולים'},{k:'nature',n:'טבע ונופים'},{k:'water',n:'ים ובריכה'},
+ {k:'food',n:'אוכל'},{k:'events',n:'אירועים וחגים'},{k:'animals',n:'חיות'},
+ {k:'docs',n:'מסמכים'},{k:'receipt',n:'קבלות וחשבוניות'},
+ {k:'shot_chat',n:'צילומי מסך - שיחות'},{k:'shot_map',n:'צילומי מסך - מפות'},{k:'shot_web',n:'צילומי מסך - אתרים'},{k:'shot_shop',n:'צילומי מסך - קניות'},{k:'shot',n:'צילומי מסך - אחר'},
+ {k:'video',n:'סרטונים'},{k:'wa',n:'מוואטסאפ'},{k:'other',n:'שונות'}];
+const ALBN={};ALB.forEach(a=>ALBN[a.k]=a.n);
+const SHOT={chat:/whatsapp|telegram|messag|mms|orca|facebook\.katana|instagram|signal|viber|\.sms|mms|dialer|incallui/i,
+ map:/maps|waze|moovit|gett|uber|yango|citymapper|navigation/i,
+ web:/chrome|browser|sbrowser|mozilla|firefox|opera|edge|duckduckgo|searchbox|googlequicksearch/i,
+ shop:/shein|aliexpress|amazon|ebay|temu|shopping|ksp|zara|asos|wish|etsy|ikea|walmart/i};
+const SHOTN={chat:'שיחה',map:'מפה',web:'אתר',shop:'קניות',other:''};
+
+/* ---------- cleanup reasons ---------- */
+const CAT=[
+ {k:'dup',n:'כפולות',i:'copy'},{k:'burst',n:'רצף',i:'burst'},{k:'blur',n:'מטושטשות',i:'blur'},
+ {k:'acc',n:'בטעות',i:'pocket'},{k:'dark',n:'חשוכות',i:'moon'},{k:'bright',n:'בהירות מדי',i:'sun'},
+ {k:'shot',n:'צילומי מסך ישנים',i:'phone'},{k:'wa',n:'ברכות וממים',i:'chat'},
+ {k:'bigvid',n:'סרטונים כבדים',i:'video'},{k:'shortvid',n:'סרטונים קצרים',i:'clock'}];
+const CATI={};CAT.forEach(c=>CATI[c.k]=c);
 
 /* ---------- preview mode (on a computer, without the phone) ---------- */
 const MOCK=!window.Android;
-function ph(i){return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${i*47%360},75%,78%)'/><stop offset='1' stop-color='hsl(${(i*47+50)%360},70%,60%)'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='70' cy='30' r='12' fill='rgba(255,255,255,.6)'/><path d='M0 80 L35 45 L60 70 L75 58 L100 85 V100 H0z' fill='rgba(255,255,255,.45)'/></svg>`)}
+const PAL=[[214,196,178],[176,150,128],[129,148,140],[201,169,140],[160,170,180],[110,96,86],[225,210,196],[150,120,100],[190,160,120],[120,140,160]];
+function ph(seed,dark){const a=PAL[seed%10],b=PAL[(seed*7+3)%10],k=dark?.25:1,c=v=>Math.round(v*k);
+ return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='rgb(${c(a[0])},${c(a[1])},${c(a[2])})'/><path d='M0 ${55+seed%30} Q 50 ${30+seed%40} 100 ${60+seed%25} V100 H0z' fill='rgb(${c(b[0])},${c(b[1])},${c(b[2])})'/><circle cx='${20+seed*13%60}' cy='${18+seed%20}' r='${6+seed%9}' fill='rgba(255,250,240,${dark?.15:.7})'/></svg>`)}
+let mockDB=null;
 if(MOCK){
-  const fake=[],now=Date.now(),L=['Selfie','Beach','Food','Dog','Paper','Party','Sky','Cake','Smile','Building','Cat','Receipt','Mountain','Pizza','Table'];
-  for(let i=1;i<=420;i++){const v=i%17===0,shot=i%9===0,wa=i%7===0;
-    fake.push({id:i,v:v?1:0,n:(shot?'Screenshot_':'IMG_')+i+'.jpg',s:v?(20+Math.random()*200)*1e6:(1+Math.random()*4)*1e6,d:now-Math.random()*400*864e5,b:shot?'Screenshots':wa?'WhatsApp Images':'Camera',p:shot?'Pictures/Screenshots/':wa?'Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/':'DCIM/Camera/',w:1080,h:1440});}
+  const N=+(new URLSearchParams(location.search).get('n')||7000),now=Date.now(),fake=[],an={};
+  const LB=['Selfie','Smile','Beach','Food','Dog','Paper','Party','Sky','Cake','Building','Cat','Receipt','Mountain','Pizza','Table','Baby','Flower','Swimming pool','Poster','Person','Tree','Airplane','Sunset','Text'];
+  const pk=['com.whatsapp','com.google.android.apps.maps','com.android.chrome','com.shein','com.miui.home','com.waze','com.instagram.android'];
+  let t=now-2*36e5,seed=1,r=1;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  for(let i=1;i<=N;i++){
+    t-=rnd()<.3?1500+rnd()*2500:rnd()*5*36e5;
+    const v=rnd()<.06,shot=!v&&rnd()<.12,wa=!v&&!shot&&rnd()<.14,dup=!v&&rnd()<.04&&i>1;
+    if(!dup)seed=i;
+    const pkg=pk[i%pk.length],d=new Date(t),ds=d.toISOString().slice(0,19).replace(/[T:]/g,'-');
+    const n=shot?'Screenshot_'+ds+'_'+pkg+'.jpg':wa?'IMG-'+ds.slice(0,10).replace(/-/g,'')+'-WA'+(i%9999)+'.jpg':v?'VID_'+i+'.mp4':'IMG_'+i+'.jpg';
+    fake.push({id:i,v:v?1:0,n,s:v?(rnd()<.3?(90+rnd()*400)*1e6:(3+rnd()*40)*1e6):wa&&rnd()<.5?40e3+rnd()*80e3:(1+rnd()*4)*1e6,d:t,b:shot?'Screenshots':wa?'WhatsApp Images':'Camera',
+      p:shot?'Pictures/Screenshots/':wa?'Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/':'DCIM/Camera/',w:1080,h:1440,du:v?(rnd()<.2?500+rnd()*1800:4000+rnd()*90000):0,f:rnd()<.03?1:0,seed});
+    const lab=[LB[Math.floor(rnd()*LB.length)]];if(rnd()<.4)lab.push(LB[Math.floor(rnd()*LB.length)]);
+    const q=rnd();
+    an[i]={id:i,h:dup?an[i-1].h:Math.floor(rnd()*1e15).toString(16).padStart(16,'0'),bl:q<.04?10:q<.06?400:200+rnd()*600,lu:q>.96?10:q>.93?28:q>.91?245:90+rnd()*100,sd:q>.97?6:40,l:wa&&rnd()<.5?['Poster','Font']:lab};
+    if(dup&&fake[i-2])t=fake[i-2].d-800;
+    fake[i-1].d=t;
+  }
+  const moves={};
+  mockDB={fake,an};
   window.Android={
     hasPermission:()=>store.get('mp')==='1',
     requestPermission(){store.set('mp','1');setTimeout(()=>onPermission(true),300)},
     scan:()=>JSON.stringify(fake.filter(f=>!f.gone)),
-    analyze(j){const ids=JSON.parse(j);let i=0;const t=setInterval(()=>{const b=[];for(let k=0;k<20&&i<ids.length;k++,i++){const id=ids[i];
-      b.push({id,h:id%23===0?'00ff00ff00ff00ff':Math.floor(Math.random()*1e15).toString(16).padStart(16,'0'),bl:id%13===0?8:400,l:[L[id%L.length]]})}
-      onAnalyzed(b,i,ids.length);if(i>=ids.length){clearInterval(t);onAnalyzeDone()}},40)},
+    analyze(j){const ids=JSON.parse(j);let i=0;const tm=setInterval(()=>{const b=[];for(let k=0;k<250&&i<ids.length;k++,i++)b.push(an[ids[i]]);
+      onAnalyzed(b,i,ids.length);if(i>=ids.length){clearInterval(tm);onAnalyzeDone()}},30)},
     stop(){},haptic(){},
-    move(j){const a=JSON.parse(j);setTimeout(()=>onMoved(true,a.length),400)},
-    trash(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(id=>{const f=fake.find(x=>x.id===id);if(f)f.gone=1});onTrashed(true,a)},400)}};
+    moved:()=>JSON.stringify(moves),
+    move(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(x=>{const f=fake[x.id-1];if(!moves[x.id])moves[x.id]=f.p;f.p='Pictures/סדר לי/'+x.a+'/'});onMoved(true,a.length)},400)},
+    undoMove(j){const a=JSON.parse(j);setTimeout(()=>{const out=a.map(x=>{const f=fake[x.id-1];f.p=x.to.startsWith('Android/')?'Pictures/WhatsApp Images/':x.to;delete moves[x.id];return{id:x.id,p:f.p}});onUndone(true,out)},400)},
+    trash(j){const a=JSON.parse(j);setTimeout(()=>{a.forEach(id=>{fake[id-1].gone=1});onTrashed(true,a)},400)}};
 }
-const thumb=(id,big)=>MOCK?ph(id):'https://appassets.androidplatform.net/thumb/'+id+(big?'-1080':'');
+const thumb=(id,big)=>MOCK?ph(byId[id]?byId[id].seed:id,AN[id]&&AN[id].lu<30):'https://appassets.androidplatform.net/thumb/'+id+(big?'-1080':'');
 
 /* ---------- helpers ---------- */
 const fmt=n=>Number(n).toLocaleString('he-IL');
 const fmtSize=b=>b>=1e9?(b/1e9).toFixed(1)+" ג'יגה":Math.max(1,Math.round(b/1e6))+' מגה';
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmtDur=ms=>{const s=Math.max(1,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const monthKey=d=>{const x=new Date(d);return x.getFullYear()*100+x.getMonth()};
+const monthName=d=>new Date(d).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+const dayName=d=>new Date(d).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
 const haptic=()=>{try{Android.haptic()}catch(e){}};
-let toastT;function toast(t,ms){const el=$('#toast');el.innerHTML=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||3800)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let toastT;function toast(t,ms){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||3800)}
 const DAY=864e5;
-const isShot=i=>/screenshot/i.test(i.p+i.n)||/צילומי מסך/.test(i.b);
-const isWA=i=>/whatsapp/i.test(i.p);
+const isShot=i=>/screenshot|צילום מסך/i.test(i.p+i.n)||/צילומי מסך|screenshots/i.test(i.b);
+const isWA=i=>/whatsapp/i.test(i.p+i.b)||/-WA\d+/.test(i.n);
 const sortedAlbum=i=>{const m=(i.p||'').match(/סדר לי\/([^/]+)/);return m?m[1]:null};
+const labels=id=>{const a=AN[id];return a&&a.l?a.l.map(x=>String(x).toLowerCase()):[]};
+const has=(ls,set)=>ls.some(l=>set.has(l));
+const shotType=i=>{for(const k in SHOT)if(SHOT[k].test(i.n))return k;const ls=labels(i.id);if(has(ls,L.food)||has(ls,L.receipt))return 'shop';return 'other'};
+const kept=new Set(JSON.parse(store.get('kept')||'[]'));
+const saveKept=()=>store.set('kept',JSON.stringify([...kept].slice(-20000)));
 
 /* ---------- data ---------- */
-let items=[],byId={},AN={},ready=false,catOf={},groups={},saved=+store.get('saved')||0,analyzing=false;
+let items=[],byId={},AN={},ready=false,analyzing=false,pct=0,saved=+store.get('saved')||0,moved={};
+let albumOf={},R={},FAM={};   // R[id]={k,why,keep?,fam?}
 function hp(a){if(!a.hp)a.hp=[parseInt(a.h.slice(0,8),16)|0,parseInt(a.h.slice(8),16)|0];return a.hp}
 function pop32(x){x=x-((x>>>1)&0x55555555);x=(x&0x33333333)+((x>>>2)&0x33333333);return(((x+(x>>>4))&0x0F0F0F0F)*0x01010101)>>>24}
-function classify(i){
-  const al=sortedAlbum(i);if(al){const c=CATS.find(c=>c.n===al);if(c)return c.k}
-  if(i.v)return 'video';if(isShot(i))return 'shots';
-  const a=AN[i.id];if(a&&a.l){let best=null;for(const l of a.l){const k=LMAP[String(l).toLowerCase()];if(k==='docs')return 'docs';if(k&&!best)best=k}if(best)return best}
+const dist=(a,b)=>{const A=hp(a),B=hp(b);return pop32(A[0]^B[0])+pop32(A[1]^B[1])};
+const protectedItem=i=>i.f==1||has(labels(i.id),L.closeup);
+
+function albumFor(i){
+  const al=sortedAlbum(i);if(al){const a=ALB.find(a=>a.n===al);if(a)return a.k}
+  if(i.v)return 'video';
+  if(isShot(i)){const t=shotType(i);return t==='other'?'shot':'shot_'+t}
+  const ls=labels(i.id);
+  if(has(ls,L.receipt))return 'receipt';
+  if(has(ls,L.docs))return 'docs';
+  if(has(ls,L.selfie))return 'selfie';
+  if(has(ls,L.kids))return 'kids';
+  if(has(ls,L.people))return 'people';
+  if(has(ls,L.water))return 'water';
+  if(has(ls,L.food))return 'food';
+  if(has(ls,L.events))return 'events';
+  if(has(ls,L.animals))return 'animals';
+  if(has(ls,L.trips))return 'trips';
+  if(has(ls,L.nature))return 'nature';
+  if(isWA(i))return 'wa';
   return 'other';
 }
-function computeGroups(){
-  catOf={};items.forEach(i=>catOf[i.id]=classify(i));
-  const now=Date.now(),used=new Set(),mk=()=>({ids:[],sel:new Set(),keep:new Set(),size:0});
-  GROUPS.forEach(g=>groups[g.k]=mk());
-  const imgs=items.filter(i=>!i.v&&AN[i.id]&&AN[i.id].h);
-  // duplicates
+
+function compute(){
+  albumOf={};items.forEach(i=>albumOf[i.id]=albumFor(i));
+  R={};FAM={};const now=Date.now();
+  const imgs=items.filter(i=>!i.v&&AN[i.id]&&AN[i.id].h).sort((a,b)=>a.d-b.d);
+  // duplicates and near-duplicates (same picture within a short time, or identical anywhere)
   const par={},find=x=>par[x]===x?x:(par[x]=find(par[x])),uni=(a,b)=>{par[find(a)]=find(b)};
   imgs.forEach(i=>par[i.id]=i.id);
-  const byH={};imgs.forEach(i=>{const h=AN[i.id].h;if(byH[h])uni(i.id,byH[h]);else byH[h]=i.id});
-  const s=imgs.slice().sort((a,b)=>a.d-b.d);
-  for(let a=0;a<s.length;a++){const A=hp(AN[s[a].id]);
-    for(let b=a+1;b<s.length&&s[b].d-s[a].d<30*60e3;b++){const B=hp(AN[s[b].id]);if(pop32(A[0]^B[0])+pop32(A[1]^B[1])<=5)uni(s[a].id,s[b].id)}}
-  const fam={};imgs.forEach(i=>{const r=find(i.id);(fam[r]=fam[r]||[]).push(i)});
-  const D=groups.dups;
-  Object.values(fam).filter(f=>f.length>1).forEach(f=>{
-    f.sort((x,y)=>(AN[y.id].bl||0)-(AN[x.id].bl||0)||y.s-x.s);
-    f.forEach((i,k)=>{D.ids.push(i.id);used.add(i.id);if(k===0){D.keep.add(i.id)}else{D.sel.add(i.id);D.size+=i.s}});
-  });
-  D.gstart=new Set(Object.values(fam).filter(f=>f.length>1).map(f=>f[0].id));
-  const add=(k,i)=>{const g=groups[k];g.ids.push(i.id);g.sel.add(i.id);g.size+=i.s;used.add(i.id)};
-  imgs.filter(i=>!used.has(i.id)&&AN[i.id].bl<25).forEach(i=>add('blur',i));
-  items.filter(i=>!used.has(i.id)&&isShot(i)&&now-i.d>60*DAY).forEach(i=>add('oldshots',i));
-  items.filter(i=>!used.has(i.id)&&i.v&&i.s>50e6).sort((a,b)=>b.s-a.s).forEach(i=>add('bigvid',i));
-  items.filter(i=>!used.has(i.id)&&isWA(i)&&now-i.d>90*DAY).forEach(i=>add('wa',i));
-  const A=groups.all;
-  GROUPS.forEach(g=>{if(g.k==='all')return;const G=groups[g.k];G.ids.forEach(id=>{A.ids.push(id);if(G.keep.has(id))A.keep.add(id)});G.sel.forEach(id=>A.sel.add(id));A.size+=G.size});
-  groups.dups.ids.forEach(id=>{if(groups.dups.gstart.has(id))(A.gstart=A.gstart||new Set()).add(id)});
+  const byH={};imgs.forEach(i=>{const h=AN[i.id].h;if(h==='0000000000000000'||h==='ffffffffffffffff')return;if(byH[h])uni(i.id,byH[h]);else byH[h]=i.id});
+  for(let a=0;a<imgs.length;a++){const A=AN[imgs[a].id];
+    for(let b=a+1;b<imgs.length&&imgs[b].d-imgs[a].d<T.dupWin;b++)if(dist(A,AN[imgs[b].id])<=T.dupDist)uni(imgs[a].id,imgs[b].id)}
+  const fams={};imgs.forEach(i=>{const r=find(i.id);(fams[r]=fams[r]||[]).push(i)});
+  const used=new Set();
+  const score=i=>(AN[i.id].bl||0)+(i.f==1?1e6:0)+i.s/1e5;
+  const addFam=(list,k)=>{list.sort((x,y)=>score(y)-score(x));const fid='f'+list[0].id;FAM[fid]=list.map(i=>i.id);
+    list.forEach((i,n)=>{used.add(i.id);R[i.id]=n===0?{k,keep:1,fam:fid,why:'נשארת · הכי חדה מהקבוצה'}:{k,fam:fid,why:k==='dup'?'כפולה של תמונה אחרת':'צולמה ברצף · נשארת אחת'}})};
+  Object.values(fams).filter(f=>f.length>1).forEach(f=>addFam(f,'dup'));
+  // bursts: several shots seconds apart of roughly the same scene
+  let run=[];const flush=()=>{if(run.length>1)addFam(run,'burst');run=[]};
+  for(const i of imgs){if(used.has(i.id)){flush();continue}
+    const p=run[run.length-1];
+    if(p&&i.d-p.d<=T.burstGap&&dist(AN[p.id],AN[i.id])<=T.burstDist)run.push(i);else{flush();run=[i]}}
+  flush();
+  const put=(i,k,why)=>{if(!R[i.id])R[i.id]={k,why}};
+  for(const i of items){
+    if(R[i.id])continue;const a=AN[i.id];
+    if(i.v){
+      if(i.du>0&&i.du<T.shortVid)put(i,'shortvid','סרטון קצר בטעות · '+fmtDur(i.du)+' דק\'');
+      else if(i.s>T.bigVid)put(i,'bigvid','סרטון כבד · '+fmtSize(i.s));
+      continue}
+    if(a&&a.lu!=null){
+      if(a.lu<T.accDark||(a.sd<T.uniform&&a.bl<60)){put(i,'acc','צילום בטעות · כנראה כיס או רצפה');continue}
+      if(a.bl<T.blur){put(i,'blur','מטושטשת');continue}
+      if(a.lu<T.dark){put(i,'dark','חשוכה מדי');continue}
+      if(a.lu>T.bright){put(i,'bright','בהירה מדי, כמעט לבנה');continue}
+    }else if(a&&a.bl!=null&&a.bl<T.blur){put(i,'blur','מטושטשת');continue}
+    if(isShot(i)&&now-i.d>T.oldShot*DAY){const t=shotType(i);put(i,'shot','צילום מסך ישן'+(SHOTN[t]?' · '+SHOTN[t]:''));continue}
+    if(isWA(i)&&now-i.d>T.waOld*DAY){const ls=labels(i.id);if((has(ls,L.greet)||i.s<150e3)&&!has(ls,L.people))put(i,'wa','ברכה או מם מוואטסאפ')}
+  }
+}
+const isPre=id=>{const r=R[id],i=byId[id];return r&&!r.keep&&!kept.has(id)&&!protectedItem(i)};
+const suggestSize=()=>{let s=0,n=0;for(const id in R)if(isPre(+id)){s+=byId[id].s;n++}return{s,n}};
+
+/* ================= virtual gallery grid ================= */
+function Grid(host,o){
+  const sc=document.createElement('div');sc.className='gsc';
+  const sp=document.createElement('div');sp.className='gsp';sc.appendChild(sp);
+  const st=document.createElement('div');st.className='stick';
+  const em=document.createElement('div');em.className='empty';em.hidden=true;
+  host.classList.add(o.kind);host.append(sc,st,em);
+  const g={cols:+store.get('cols')||4,ids:[],rows:[],live:new Map(),sc,months:[]};
+  const HH=50,GAP=2;let cell=90,curStick=-1;
+  function build(){
+    const Wd=sc.clientWidth||host.clientWidth||360;cell=(Wd-GAP*(g.cols-1))/g.cols;
+    // group by month (ids arrive newest first), then a header row + rows of `cols` squares
+    const months=[];let cur=null;
+    for(const id of g.ids){const it=byId[id];if(!it)continue;const mk=monthKey(it.d);
+      if(!cur||cur.mk!==mk){cur={mk,d:it.d,ids:[]};months.push(cur)}
+      cur.ids.push(id)}
+    const out=[];let y=0;
+    for(const m of months){m.y=y;out.push({h:1,m,y,ht:HH});y+=HH;
+      for(let k=0;k<m.ids.length;k+=g.cols){out.push({m,ids:m.ids.slice(k,k+g.cols),y,ht:cell});y+=cell+GAP}
+      y+=6}
+    g.rows=out;g.months=months;sp.style.height=y+'px';
+    em.hidden=!!g.ids.length;em.textContent=o.empty||'';
+  }
+  function headHTML(m){const n=m.ids.filter(id=>g.sel.has(id)).length,all=n===m.ids.filter(id=>!(o.locked&&o.locked(id))).length;
+    return '<b>'+monthName(m.d)+' <span>· '+fmt(m.ids.length)+'</span></b><button data-m="'+m.mk+'">'+(all&&n?'נקה הכל':'סמן הכל')+'</button>'}
+  function cellHTML(id,k){const it=byId[id];
+    return '<img src="'+thumb(id)+'" alt="" decoding="async">'+(o.locked&&o.locked(id)?'':'<i class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>')+(o.badge?o.badge(id):'')+(it.v?'<span class="du">'+fmtDur(it.du||0)+'</span>':'')}
+  function makeRow(r){const el=document.createElement('div');
+    if(r.h){el.className='ghead';el.innerHTML=headHTML(r.m)}
+    else{el.className='grow-r';r.ids.forEach((id,k)=>{const c=document.createElement('div');c.className='cell'+(g.sel.has(id)?' on':'');c.dataset.id=id;
+      c.style.cssText='right:'+(k*(cell+GAP))+'px;width:'+cell+'px;height:'+cell+'px';c.innerHTML=cellHTML(id,k);el.appendChild(c)})}
+    el.style.top=r.y+'px';el.style.height=r.ht+'px';return el}
+  function first(y){let lo=0,hi=g.rows.length-1;while(lo<hi){const m=(lo+hi)>>1;if(g.rows[m].y+g.rows[m].ht<y)lo=m+1;else hi=m}return lo}
+  function render(){
+    const top=sc.scrollTop,h=sc.clientHeight||600,a=first(Math.max(0,top-500)),want=new Set();
+    for(let k=a;k<g.rows.length&&g.rows[k].y<top+h+700;k++)want.add(k);
+    for(const [k,el] of g.live)if(!want.has(k)){el.remove();g.live.delete(k)}
+    for(const k of want)if(!g.live.has(k)){const el=makeRow(g.rows[k]);sp.appendChild(el);g.live.set(k,el)}
+    const fr=g.rows[first(top+1)];
+    if(fr&&top>0){if(curStick!==fr.m.mk||st.dataset.dirty){curStick=fr.m.mk;st.innerHTML='<div class="ghead" style="height:'+HH+'px">'+headHTML(fr.m)+'</div>';delete st.dataset.dirty}st.hidden=false}
+    else{st.hidden=true;curStick=-1}
+  }
+  let raf=0;sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})},{passive:true});
+  g.set=(ids,sel,keepPos)=>{
+    let anchor=null,off=0;
+    if(keepPos&&g.rows.length){const r=g.rows[first(sc.scrollTop+1)];if(r&&r.ids){anchor=r.ids[0];off=sc.scrollTop-r.y}}
+    g.ids=ids;g.sel=sel;for(const el of g.live.values())el.remove();g.live.clear();build();
+    if(anchor!=null)g.scrollTo(anchor,off);else if(!keepPos)sc.scrollTop=0;
+    st.dataset.dirty=1;render()};
+  g.scrollTo=(id,off)=>{const r=g.rows.find(r=>r.ids&&r.ids.includes(id));if(r)sc.scrollTop=r.y+(off||0)-(off==null?HH:0)};
+  g.scrollMonth=mk=>{const m=g.months.find(m=>m.mk===mk);if(m)sc.scrollTop=m.y};
+  g.refresh=()=>{for(const [k,el] of g.live){const r=g.rows[k];if(r.h)el.innerHTML=headHTML(r.m);else el.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on',g.sel.has(+c.dataset.id)))}st.dataset.dirty=1;render()};
+  g.setCols=n=>{n=Math.max(3,Math.min(5,n));if(n===g.cols)return;g.cols=n;store.set('cols',n);g.set(g.ids,g.sel,true);haptic()};
+  g.relayout=()=>g.set(g.ids,g.sel,true);
+  // taps, long press, month toggles
+  let lpT=0,lpFired=false,sx=0,sy=0,pinching=false;
+  const toggle=id=>{if(o.locked&&o.locked(id))return;if(g.sel.has(id))g.sel.delete(id);else g.sel.add(id);o.onToggle&&o.onToggle(id,g.sel.has(id));g.refresh();o.onChange&&o.onChange()};
+  g.toggle=toggle;
+  host.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-m]');
+    if(b){const m=g.months.find(m=>m.mk===+b.dataset.m);if(!m)return;const ids=m.ids.filter(id=>!(o.locked&&o.locked(id)));const all=ids.every(id=>g.sel.has(id));
+      ids.forEach(id=>{if(all)g.sel.delete(id);else g.sel.add(id);o.onToggle&&o.onToggle(id,!all)});g.refresh();o.onChange&&o.onChange();haptic();return}
+    const c=e.target.closest('.cell');if(!c||lpFired)return;toggle(+c.dataset.id)});
+  sc.addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c||pinching)return;lpFired=false;sx=e.clientX;sy=e.clientY;
+    clearTimeout(lpT);lpT=setTimeout(()=>{if(pinching)return;lpFired=true;haptic();o.onLong&&o.onLong(+c.dataset.id)},450)});
+  sc.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)clearTimeout(lpT)});
+  ['pointerup','pointercancel'].forEach(ev=>sc.addEventListener(ev,()=>clearTimeout(lpT)));
+  sc.addEventListener('contextmenu',e=>e.preventDefault());
+  // pinch to change column count
+  let d0=0;const td=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  sc.addEventListener('touchstart',e=>{if(e.touches.length===2){pinching=true;clearTimeout(lpT);d0=td(e)}},{passive:true});
+  sc.addEventListener('touchmove',e=>{if(!pinching||e.touches.length!==2)return;e.preventDefault();const d=td(e);
+    if(d/d0>1.28){g.setCols(g.cols-1);d0=d}else if(d/d0<.78){g.setCols(g.cols+1);d0=d}},{passive:false});
+  sc.addEventListener('touchend',e=>{if(e.touches.length<2)setTimeout(()=>pinching=false,50)});
+  sc.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();g.setCols(g.cols+(e.deltaY>0?1:-1))}},{passive:false});
+  addEventListener('resize',()=>{if(g.ids.length)g.relayout()});
+  return g;
 }
 
-/* ---------- sphere ---------- */
-const stage=$('#stage'),halo=$('#halo'),r1=$('#r1'),r2=$('#r2');
-let tiles=[],angY=0,angX=.3,vel=.5,base=.5,rm=1,last=performance.now(),start=last,dragging=false,lx=0,ly=0;
-let mode='perm',busy=false,finished=false,arrived=0,fc=[],tot=[],per=[],got=[];
-const easeOut=p=>1-Math.pow(1-p,3),easeIO=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-function makeTiles(list){
-  tiles.forEach(t=>t.el.remove());tiles=[];const N=list.length;
-  list.forEach((it,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.39996;
-    const img=new Image();img.className='t';img.src=it.src||thumb(it.id);img.onerror=()=>{img.onerror=null;img.src=ph(i+3)};stage.appendChild(img);
-    const a=Math.random()*6.283,dist=450+Math.random()*350;
-    tiles.push({el:img,it,x:Math.cos(th)*r,y,z:Math.sin(th)*r,phase:'intro',delay:i*12,ix:Math.cos(a)*dist,iy:Math.sin(a)*dist,tg:-1})});
-  start=performance.now();rm=1;base=.5;
-}
-function sample(){
-  const n=Math.min(84,items.length);if(!ready)return items.slice(0,n);
-  const sug=groups.all.sel,a=shuffle(items.filter(i=>sug.has(i.id))).slice(0,Math.round(n/2));
-  const b=shuffle(items.filter(i=>!sug.has(i.id))).slice(0,n-a.length);return shuffle(a.concat(b));
-}
-const cv=$('#fx'),g2=cv.getContext('2d');let parts=[];
-function sizeCv(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';g2.setTransform(d,0,0,d,0,0)}
-sizeCv();addEventListener('resize',sizeCv);
-function emit(x,y,color,n,spd){for(let k=0;k<n;k++){const a=Math.random()*6.28,v=Math.random()*spd;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,r:1.5+Math.random()*3,color})}}
-function confetti(){const r=stage.getBoundingClientRect(),cols=['#ff6f61','#1fae9b','#f0a020','#4a86c5','#c4689f','#ffd36e'];
-  for(let k=0;k<6;k++)setTimeout(()=>emit(r.left+r.width*(.2+Math.random()*.6),r.top+r.height*(.2+Math.random()*.4),cols[k],40,4),k*140)}
+/* ================= screens ================= */
+const stack=[];
+function openPage(id){const el=$('#'+id);el.classList.add('on');stack.push(id)}
+function closePage(){const id=stack.pop();if(id)$('#'+id).classList.remove('on');if(!stack.length)showHome()}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=closePage);
 
+/* ---------- home + subtle sphere ---------- */
+const stage=$('#stage');let tiles=[],angY=0,angX=.35,vel=.25,dragging=false,lx=0,ly=0,last=performance.now();
+function makeTiles(ids){
+  tiles.forEach(t=>t.el.remove());tiles=[];const N=ids.length;
+  ids.forEach((id,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.39996;
+    const img=new Image();img.className='t';img.src=id?thumb(id):ph(i+3);img.onerror=()=>{img.onerror=null;img.src=ph(i+3)};stage.appendChild(img);
+    tiles.push({el:img,x:Math.cos(th)*r,y,z:Math.sin(th)*r,born:performance.now()+i*14})});
+}
 stage.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
-stage.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;angY-=dx*.012;angX=Math.max(-1,Math.min(1,angX+dy*.01));vel=-dx*.6});
+stage.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;angY-=dx*.01;angX=Math.max(-1,Math.min(1,angX+dy*.008));vel=-dx*.4});
 addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
-
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!dragging){vel+=(base-vel)*Math.min(1,dt*1.5);angY+=vel*dt}
-  const W=stage.clientWidth,H=stage.clientHeight,cx=W/2,cy=H/2,R0=Math.min(W,H)*.4,R=R0*rm;
-  const hs=R0*2.6;halo.style.cssText=`width:${hs}px;height:${hs}px;left:${cx-hs/2}px;top:${cy-hs/2}px;opacity:${finished?0:1};transition:opacity .6s`;
-  const rs=R0*2.5;r1.style.cssText=`width:${rs}px;height:${rs}px;left:${cx-rs/2}px;top:${cy-rs/2}px;transform:rotate(-20deg) scaleY(.28) rotate(${now/40%360}deg);opacity:${finished?0:1};transition:opacity .6s`;
-  r2.style.cssText=`width:${rs*.9}px;height:${rs*.9}px;left:${cx-rs*.45}px;top:${cy-rs*.45}px;transform:rotate(35deg) scaleY(.22);opacity:${finished?0:.7};transition:opacity .6s`;
-  const ca=Math.cos(angY),sa=Math.sin(angY),ct=Math.cos(angX),st=Math.sin(angX),sr=stage.getBoundingClientRect();
-  for(const t of tiles){
-    if(t.phase==='done')continue;
-    let x=t.x*ca+t.z*sa,z=-t.x*sa+t.z*ca;const y=t.y*ct-z*st;z=t.y*st+z*ct;
-    const px=cx+x*R,py=cy+y*R,d=(z+1)/2,s=.5+.65*d;
-    if(t.phase==='intro'){
-      const p=Math.max(0,Math.min(1,(now-start-t.delay)/1500)),e=easeOut(p);
-      const X=cx+t.ix+(px-cx-t.ix)*e,Y=cy+t.iy+(py-cy-t.iy)*e;
-      t.el.style.transform=`translate(${X-25}px,${Y-25}px) scale(${s}) rotate(${(1-e)*240}deg)`;
-      t.el.style.opacity=e*(.35+.65*d);t.el.style.zIndex=Math.round(d*100);t.sx=X;t.sy=Y;t.ss=s;
-      if(p>=1)t.phase='sphere';
-    }else if(t.phase==='sphere'||now<t.t0){
-      t.sx=px;t.sy=py;t.ss=s;
-      t.el.style.transform=`translate(${px-25}px,${py-25}px) scale(${s})`;
-      t.el.style.opacity=.35+.65*d;t.el.style.zIndex=Math.round(d*100);
-    }else if(t.tg<0){
-      const p=Math.min(1,(now-t.t0)/600),e=easeOut(p);
-      const X=t.sx+(t.sx-cx)*e*.6,Y=t.sy+(t.sy-cy)*e*.6;
-      t.el.style.transform=`translate(${X-25}px,${Y-25}px) scale(${t.ss*(1-e)}) rotate(${e*180}deg)`;t.el.style.opacity=1-e;
-      if(p>=1){t.phase='done';arrive(t)}
-    }else{
-      const p=Math.min(1,(now-t.t0)/900),e=easeIO(p),tg=fc[t.tg];
-      const qx=t.sx+(t.sx-cx)*.9,qy=t.sy+(t.sy-cy)*.9-80;
-      const X=(1-e)*(1-e)*t.sx+2*(1-e)*e*qx+e*e*tg.x,Y=(1-e)*(1-e)*t.sy+2*(1-e)*e*qy+e*e*tg.y;
-      const S=t.ss+(.3-t.ss)*e+.35*Math.sin(Math.PI*e);
-      t.el.style.transform=`translate(${X-25}px,${Y-25}px) scale(${S}) rotate(${e*360}deg)`;
-      t.el.style.opacity=p>.88?(1-p)/.12:1;t.el.style.zIndex=300;
-      if(Math.random()<.7)emit(X+sr.left,Y+sr.top,tg.c,1,.6);
-      if(p>=1){t.phase='done';t.el.style.opacity=0;arrive(t)}
-    }
+  if(!$('#home').hidden&&!stack.length){
+    if(!dragging){vel+=(.22-vel)*Math.min(1,dt*1.2);angY+=vel*dt}
+    const Wd=stage.clientWidth,H=stage.clientHeight,cx=Wd/2,cy=H/2-6,R0=Math.min(Wd,H)*.38;
+    const ca=Math.cos(angY),sa=Math.sin(angY),ct=Math.cos(angX),st=Math.sin(angX);
+    for(const t of tiles){let x=t.x*ca+t.z*sa,z=-t.x*sa+t.z*ca;const y=t.y*ct-z*st;z=t.y*st+z*ct;
+      const d=(z+1)/2,s=.45+.6*d,b=Math.max(0,Math.min(1,(now-t.born)/900));
+      t.el.style.transform='translate('+(cx+x*R0-19)+'px,'+(cy+y*R0-19)+'px) scale('+s*(0.6+.4*b)+')';
+      t.el.style.opacity=(.18+.82*d*d)*b;t.el.style.zIndex=Math.round(d*100)}
   }
-  g2.clearRect(0,0,innerWidth,innerHeight);
-  parts=parts.filter(q=>(q.life-=dt*1.6)>0);
-  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=.03;g2.globalAlpha=q.life;g2.fillStyle=q.color;g2.beginPath();g2.arc(q.x,q.y,q.r*q.life,0,6.28);g2.fill()}
   requestAnimationFrame(frame);
 }
-
-/* ---------- screens ---------- */
-const cardsEl=$('#cards');let defs=[];
-function renderCards(list,withSize){
-  defs=list;cardsEl.innerHTML='';
-  list.forEach((d,i)=>{const el=document.createElement('div');el.className='f';el.style.setProperty('--c',d.c);
-    el.innerHTML='<div class="ic">'+svg(d.i)+'</div><div class="n">0</div><div>'+d.n+'</div>'+(withSize?'<div class="z"></div>':'');
-    el.onclick=()=>{if(finished)openGrid(mode,d)};cardsEl.appendChild(el);d.el=el});
-}
-function setNum(i,v){defs[i].el.querySelector('.n').textContent=fmt(v)}
-function setHeader(t,s){$('#title').textContent=t;$('#sub').textContent=s}
-function homeSub(){const ph=items.filter(i=>!i.v).length,vd=items.length-ph,sz=items.reduce((a,i)=>a+i.s,0);
-  return fmt(ph)+' תמונות · '+fmt(vd)+' סרטונים · '+fmtSize(sz)}
-function savedPill(){$('#savedPill').textContent=saved>0?'פינית '+fmtSize(saved):''}
-
 function showHome(){
-  mode='home';busy=false;finished=false;
-  $('#back').style.visibility='hidden';$('#msg').classList.remove('on');
-  $('#actions').hidden=false;cardsEl.hidden=true;$('#bMain').hidden=true;
-  $('#bSort').textContent='סדר לי';$('#bClean').hidden=false;
-  setHeader('הגלריה שלך',items.length?homeSub():'לא מצאתי תמונות בטלפון');
-  $('#bSort').disabled=$('#bClean').disabled=!ready||!items.length;
-  $('#hint').textContent=ready?'':'אני לומד את הגלריה שלך. הכל קורה בתוך הטלפון, שום תמונה לא יוצאת ממנו.';
-  savedPill();makeTiles(sample());
-}
-function showPerm(denied){
-  mode='perm';$('#bClean').hidden=true;$('#bSort').textContent='אפשר גישה לתמונות';$('#bSort').disabled=false;
-  setHeader('ברוך הבא','כדי לסדר אני צריך לראות את התמונות');
-  $('#hint').textContent=denied?'בלי גישה אי אפשר לסדר. אפשר ללחוץ שוב ולאשר.':'התמונות לא יוצאות מהטלפון. הכל קורה אצלך, ושום דבר לא נמחק בלי אישור שלך.';
-  makeTiles(Array.from({length:84},(_,i)=>({id:0,src:ph(i+1)})));
+  $('#perm').hidden=true;$('#home').hidden=false;
+  const ph_=items.filter(i=>!i.v).length,vd=items.length-ph_;
+  const sg=suggestSize();
+  if(!items.length){$('#bigN').textContent='אין תמונות';$('#bigT').textContent='לא מצאתי תמונות בטלפון'}
+  else if(!ready&&!sg.n){$('#bigN').textContent=fmt(items.length);$('#bigT').textContent=fmt(ph_)+' תמונות ו-'+fmt(vd)+' סרטונים. אני לומד אותם עכשיו'}
+  else{$('#bigN').textContent=fmtSize(sg.s);$('#bigT').textContent='אפשר לפנות מ-'+fmt(sg.n)+' פריטים. שום דבר לא נמחק בלי אישור שלך'}
+  $('#cleanSub').textContent=sg.n?fmt(sg.n)+' הצעות, מסומנות מראש':'עוברים יחד על מה שמיותר';
+  const sorted=items.filter(sortedAlbum).length;
+  $('#sortSub').textContent=sorted?fmt(sorted)+' כבר מסודרות באלבומים':'משפחה, טיולים, מסמכים ועוד';
+  $('#goClean').disabled=$('#goSort').disabled=!items.length;
+  $('#pill').textContent=analyzing?'לומד '+pct+'%':saved>0?'פינית '+fmtSize(saved):'';
+  $('#homeNote').textContent=analyzing?'אני לומד את הגלריה בתוך הטלפון. אפשר כבר להתחיל, והצעות נוספות יופיעו תוך כדי.':'';
+  if(!tiles.length||tiles.stale){const pool=items.filter(i=>!i.v);const ids=shuffle(pool.slice(0,600)).slice(0,56).map(i=>i.id);makeTiles(ids.length?ids:Array(56).fill(0))}
 }
 
-function run(m){
-  if(busy||!ready)return;busy=true;finished=false;mode=m;arrived=0;haptic();
-  $('#back').style.visibility='visible';$('#actions').hidden=true;cardsEl.hidden=false;
-  const bm=$('#bMain');bm.hidden=false;bm.style.visibility='hidden';
-  if(m==='sort'){
-    renderCards(CATS,false);setHeader('סדר לי','מזהה נושאים ומסדר...');
-    tot=CATS.map(c=>items.filter(i=>catOf[i.id]===c.k).length);
-    tiles.forEach(t=>t.tg=CATS.findIndex(c=>c.k===catOf[t.it.id]));
-    bm.textContent='שמור את התיקיות בגלריה';bm.className='btn teal';
-  }else{
-    renderCards(GROUPS,true);setHeader('פנה מקום','מחפש מה אפשר לפנות...');
-    tot=GROUPS.map(g=>groups[g.k].sel.size);
-    tiles.forEach(t=>t.tg=GROUPS.findIndex(g=>g.k!=='all'&&groups[g.k].sel.has(t.it.id)));
-    bm.textContent='עבור על הכל ואשר';bm.className='btn red';
-  }
-  per=defs.map((_,i)=>tiles.filter(t=>t.tg===i).length);got=defs.map(()=>0);
-  const sr=stage.getBoundingClientRect();
-  fc=defs.map(d=>{const r=d.el.getBoundingClientRect();return{x:r.left+r.width/2-sr.left,y:r.top+22-sr.top,c:d.c}});
-  const t0=performance.now();
-  (function charge(){const p=(performance.now()-t0)/1000;
-    if(p<1){base=.5+p*9;rm=1-.18*easeIO(p)}else if(p<1.35){rm=.82+.6*easeOut((p-1)/.35)}else{rm=1.42;base=3;return}
-    requestAnimationFrame(charge)})();
-  setTimeout(()=>{const r=stage.getBoundingClientRect();emit(r.left+r.width/2,r.top+r.height/2,'#ffffff',60,6);haptic()},1000);
-  shuffle(tiles.slice()).forEach((t,i)=>{t.phase='fly';t.t0=t0+1250+i*24});
-  if(!tiles.length)setTimeout(finish,1300);
+/* ---------- clean ---------- */
+const CL={sel:new Set(),filter:'all',view:'grid',list:[],swIdx:0};
+const cGrid=Grid($('#cGrid'),{kind:'del',
+  empty:'אין כאן מה לפנות כרגע',
+  locked:id=>R[id]&&R[id].keep,
+  badge:id=>{const r=R[id],i=byId[id];let h='';if(r.keep)h+='<span class="kp">נשארת</span>';else if(CL.filter==='all')h+='<span class="rs">'+svg(CATI[r.k].i)+'</span>';if(i.f==1)h+='<span class="fav">'+svg('heart')+'</span>';return h},
+  onToggle:(id,on)=>{if(on)kept.delete(id);else kept.add(id);saveKept()},
+  onChange:()=>cFoot(),onLong:id=>openViewer(id)});
+function cList(){const all=Object.keys(R).map(Number).filter(id=>byId[id]);
+  const l=CL.filter==='all'?all:all.filter(id=>R[id].k===CL.filter);
+  return l.sort((a,b)=>byId[b].d-byId[a].d||a-b)}
+function cChips(){const cnt={};let tot=0;for(const id in R){if(!byId[id])continue;cnt[R[id].k]=(cnt[R[id].k]||0)+1;tot++}
+  const el=$('#cChips');el.innerHTML='<button class="chip'+(CL.filter==='all'?' on':'')+'" data-f="all">הכל · '+fmt(tot)+'</button>'+
+    CAT.filter(c=>cnt[c.k]).map(c=>'<button class="chip'+(CL.filter===c.k?' on':'')+'" data-f="'+c.k+'">'+c.n+' · '+fmt(cnt[c.k])+'</button>').join('')}
+$('#cChips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;CL.filter=b.dataset.f;cChips();cShow(false);b.scrollIntoView({inline:'center',block:'nearest'})};
+function selIn(list){let n=0,s=0,v=0;for(const id of list)if(CL.sel.has(id)){n++;s+=byId[id].s;if(byId[id].v)v++}return{n,s,v}}
+function cFoot(){const x=selIn(CL.list),b=$('#cGo');
+  b.disabled=!x.n;b.textContent=x.n?'מחק '+fmt(x.n)+(x.v===x.n?' סרטונים':x.v?' פריטים':' תמונות')+' · '+fmtSize(x.s):'סמן מה למחוק'}
+function cShow(keepPos){
+  CL.list=cList();
+  $('#cGrid').hidden=CL.view!=='grid';$('#cStacks').hidden=CL.view!=='stacks';$('#cSwipe').hidden=CL.view!=='swipe';
+  $('#cleanHint').textContent=CL.view==='swipe'?'ימינה משאיר, שמאלה לפח':'מסומן = יעבור לפח. נגיעה מבטלת';
+  if(CL.view==='grid')cGrid.set(CL.list,CL.sel,keepPos);
+  else if(CL.view==='stacks')renderStacks();
+  else{CL.swIdx=0;renderSwipe()}
+  cFoot();
 }
-function arrive(t){
-  if(t.tg>=0){const i=t.tg,d=defs[i];got[i]++;setNum(i,Math.round(tot[i]*got[i]/per[i]));
-    d.el.querySelector('.ic').innerHTML='<img src="'+t.el.src+'">';
-    d.el.classList.add('pop');clearTimeout(d.to);d.to=setTimeout(()=>d.el.classList.remove('pop'),180);
-    const r=d.el.getBoundingClientRect();emit(r.left+r.width/2,r.top+22,d.c,6,2.5)}
-  if(++arrived>=tiles.length)finish();
+function cBanner(){$('#cBanner').textContent=analyzing?'אני עוד לומד את הגלריה ('+pct+'%). הצעות נוספות יופיעו כשאסיים.':''}
+function openClean(){
+  compute();CL.sel=new Set();for(const id in R)if(isPre(+id))CL.sel.add(+id);
+  CL.filter='all';cChips();cBanner();openPage('clean');
+  setTimeout(()=>cShow(false),20);
 }
-function countUp(i,to){const t0=performance.now();(function f(){const p=Math.min(1,(performance.now()-t0)/700);setNum(i,Math.round(to*easeOut(p)));if(p<1)requestAnimationFrame(f)})()}
-function finish(){
-  finished=true;busy=false;rm=1;base=.5;haptic();
-  defs.forEach((d,i)=>{if(per[i]===0)countUp(i,tot[i]);else setNum(i,tot[i]);if(!tot[i])d.el.classList.add('empty');
-    const z=d.el.querySelector('.z');if(z){const g=groups[d.k];z.textContent=g.size?fmtSize(g.size):'-'}});
-  const bm=$('#bMain');bm.style.visibility='visible';
-  if(mode==='sort'){
-    const n=items.length,f=tot.filter(x=>x).length;
-    msg(fmt(n),'תמונות וסרטונים ב-'+f+' תיקיות','לחיצה על תיקייה מראה מה יש בה');
-    setHeader('סדר לי','הכל מוכן. עוד לא הזזתי כלום');
-    bm.disabled=!toMove(CATS.map(c=>c.k)).length;
-  }else{
-    const A=groups.all;
-    msg(fmtSize(A.size),'אפשר לפנות מ-'+fmt(A.sel.size)+' פריטים','שום דבר לא נמחק. לחיצה על כרטיס מראה מה יש בו');
-    setHeader('פנה מקום','מצאתי מה אפשר לפנות');bm.disabled=!A.sel.size;
-  }
-  confetti();
-}
-function msg(b,l,s){$('#msgBig').textContent=b;$('#msgLine').textContent=l;$('#msgSmall').textContent=s;$('#msg').classList.add('on')}
+$('#cSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;CL.view=b.dataset.v;[...$('#cSeg').children].forEach(x=>x.classList.toggle('on',x===b));cShow(false)};
+$('#cGo').onclick=()=>{const ids=CL.list.filter(id=>CL.sel.has(id));askTrash(ids)};
 
-/* ---------- grid page ---------- */
-let gp=null;
-const thumbsEl=$('#thumbs');
-function openGrid(m,d){
-  let ids,sel,keep=new Set(),gstart=new Set();
-  if(m==='sort'){ids=items.filter(i=>catOf[i.id]===d.k).map(i=>i.id);sel=new Set(ids.filter(id=>!sortedAlbum(byId[id])))}
-  else{const g=groups[d.k];ids=g.ids.slice();sel=new Set(g.sel);keep=g.keep;gstart=g.gstart||new Set()}
-  gp={m,d,ids,sel,keep};
-  $('#pTitle').textContent=d.n;
-  $('#pSub').textContent=m==='sort'?'נגיעה מסמנת · לחיצה ארוכה מגדילה':'מסומן = יעבור לפח · לחיצה ארוכה מגדילה';
-  thumbsEl.innerHTML='';thumbsEl.style.setProperty('--mc',m==='sort'?'#1fae9b':'#e2504a');thumbsEl.scrollTop=0;
-  if(!ids.length)thumbsEl.innerHTML='<div class="empty-note">אין כאן כלום כרגע</div>';
-  const frag=document.createDocumentFragment();
-  ids.forEach(id=>{const it=byId[id];if(!it)return;const el=document.createElement('div');el.className='th'+(sel.has(id)?' sel':'')+(gstart.has(id)&&ids[0]!==id?' gs':'');el.dataset.id=id;
-    el.innerHTML='<img loading="lazy" src="'+thumb(id)+'" alt=""><div class="mk">'+svg('check')+'</div>'+(keep.has(id)?'<span class="badge">הכי טובה</span>':'')+(sortedAlbum(it)&&m==='sort'?'<span class="badge">כבר מסודר</span>':'')+(it.v?'<span class="vd">'+fmtSize(it.s)+'</span>':'');
-    frag.appendChild(el)});
-  thumbsEl.appendChild(frag);
-  $('#page').classList.add('on');updBar();
+/* stacks by month */
+function renderStacks(){
+  const months=[];let cur=null;
+  for(const id of CL.list){const mk=monthKey(byId[id].d);if(!cur||cur.mk!==mk){cur={mk,d:byId[id].d,ids:[]};months.push(cur)}cur.ids.push(id)}
+  const el=$('#cStacks');
+  if(!months.length){el.innerHTML='<div class="empty">אין כאן מה לפנות כרגע</div>';return}
+  el.innerHTML=months.map(m=>{const s=selIn(m.ids),pv=m.ids.filter(id=>!R[id].keep).slice(0,14);
+    return '<div class="mstack" data-mk="'+m.mk+'"><h4>'+monthName(m.d)+'</h4><p>'+fmt(m.ids.length)+' הצעות · '+(s.n?fmt(s.n)+' מסומנות · '+fmtSize(s.s):'שום דבר לא מסומן')+'</p>'+
+    '<div class="strip">'+pv.map(id=>'<img loading="lazy" src="'+thumb(id)+'" alt="">').join('')+'</div>'+
+    '<div class="mrow"><button class="btn" data-a="all">הכל לפח</button><button class="btn line" data-a="look">לבדוק</button></div></div>'}).join('');
+  el._months=months;
 }
-function updBar(){
-  const n=gp.sel.size,b=$('#pAct');
-  if(gp.m==='sort'){b.className='btn teal';b.textContent=n?'שמור '+fmt(n)+' בתיקייה "'+gp.d.n+'"':'סמן תמונות כדי לשמור'}
-  else{let s=0;gp.sel.forEach(id=>s+=byId[id]?byId[id].s:0);b.className='btn red';b.textContent=n?'העבר '+fmt(n)+' לפח · '+fmtSize(s):'סמן מה למחוק'}
-  b.disabled=!n;
+$('#cStacks').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.mstack'),mk=+card.dataset.mk,m=$('#cStacks')._months.find(m=>m.mk===mk);
+  if(b.dataset.a==='look'){CL.view='grid';[...$('#cSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='grid'));cShow(false);cGrid.scrollMonth(mk);return}
+  const ids=m.ids.filter(id=>!R[id].keep);ids.forEach(id=>{CL.sel.add(id);kept.delete(id)});saveKept();askTrash(ids)};
+
+/* swipe one by one */
+function swList(){return CL.list.filter(id=>!R[id].keep)}
+function renderSwipe(){
+  const l=swList(),box=$('#swc');box.innerHTML='';
+  if(CL.swIdx>=l.length){box.innerHTML='<div class="empty">'+(l.length?'עברת על הכל. אפשר למחוק את המסומנות למטה.':'אין כאן מה לפנות כרגע')+'</div>';$('#swn').textContent='';$('#swKeep').disabled=$('#swDel').disabled=true;return}
+  $('#swKeep').disabled=$('#swDel').disabled=false;
+  for(let k=Math.min(l.length-1,CL.swIdx+1);k>=CL.swIdx;k--){const id=l[k],i=byId[id],c=document.createElement('div');c.className='card'+(k>CL.swIdx?' under':'');
+    c.innerHTML='<img src="'+thumb(id,true)+'" alt=""><span class="tag k">משאיר</span><span class="tag d">לפח</span><div class="cap">'+R[id].why+'<small>'+dayName(i.d)+' · '+fmtSize(i.s)+(CL.sel.has(id)?' · מסומנת לפח':'')+'</small></div>';
+    box.appendChild(c);if(k===CL.swIdx)dragCard(c,id)}
+  $('#swn').textContent=fmt(CL.swIdx+1)+' מתוך '+fmt(l.length);
 }
-let lpT,lpFired=false,lpX=0,lpY=0;
-thumbsEl.addEventListener('pointerdown',e=>{const el=e.target.closest('.th');if(!el)return;lpFired=false;lpX=e.clientX;lpY=e.clientY;
-  lpT=setTimeout(()=>{lpFired=true;haptic();$('#vImg').src=thumb(+el.dataset.id,true);$('#viewer').classList.add('on')},450)});
-thumbsEl.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpX)+Math.abs(e.clientY-lpY)>10)clearTimeout(lpT)});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>thumbsEl.addEventListener(ev,()=>clearTimeout(lpT)));
-thumbsEl.addEventListener('click',e=>{const el=e.target.closest('.th');if(!el||lpFired)return;const id=+el.dataset.id;
-  if(gp.sel.has(id)){gp.sel.delete(id);el.classList.remove('sel')}else{gp.sel.add(id);el.classList.add('sel')}updBar()});
-$('#viewer').onclick=()=>$('#viewer').classList.remove('on');
-$('#selAll').onclick=()=>{gp.ids.forEach(id=>{if(!(gp.m==='sort'&&sortedAlbum(byId[id])))gp.sel.add(id)});thumbsEl.querySelectorAll('.th').forEach(el=>{if(gp.sel.has(+el.dataset.id))el.classList.add('sel')});updBar()};
-$('#selNone').onclick=()=>{gp.sel.clear();thumbsEl.querySelectorAll('.th').forEach(el=>el.classList.remove('sel'));updBar()};
-const closeGrid=()=>{$('#page').classList.remove('on');gp=null};
-$('#pBack').onclick=closeGrid;
-$('#pAct').onclick=()=>{
-  if(gp.m==='sort'){const a=gp.d.n;askMove([...gp.sel].map(id=>({id,a})),'לסדר בגלריה?',fmt(gp.sel.size)+' פריטים יעברו לתיקייה "'+a+'" בגלריה, בתוך התיקייה "סדר לי". שום דבר לא נמחק.')}
-  else askTrash([...gp.sel]);
-};
+function swDecide(id,del,card,dir){
+  if(del){CL.sel.add(id);kept.delete(id)}else{CL.sel.delete(id);kept.add(id)}saveKept();haptic();
+  if(card){card.style.transition='transform .28s,opacity .28s';card.style.transform='translateX('+dir*500+'px) rotate('+dir*18+'deg)';card.style.opacity=0}
+  setTimeout(()=>{CL.swIdx++;renderSwipe();cFoot()},card?220:0)}
+function dragCard(c,id){let x0=0,dx=0,on=false;const k=c.querySelector('.tag.k'),d=c.querySelector('.tag.d');
+  c.addEventListener('pointerdown',e=>{on=true;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none'});
+  c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;c.style.transform='translateX('+dx+'px) rotate('+dx/20+'deg)';k.style.opacity=Math.max(0,dx/90);d.style.opacity=Math.max(0,-dx/90)});
+  const up=()=>{if(!on)return;on=false;if(dx>90)swDecide(id,false,c,1);else if(dx<-90)swDecide(id,true,c,-1);else{c.style.transition='transform .2s';c.style.transform='';k.style.opacity=d.style.opacity=0;if(Math.abs(dx)<6)openViewer(id)}};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+$('#swKeep').onclick=()=>{const l=swList(),id=l[CL.swIdx];if(id!=null)swDecide(id,false,$('#swc .card:last-child'),1)};
+$('#swDel').onclick=()=>{const l=swList(),id=l[CL.swIdx];if(id!=null)swDecide(id,true,$('#swc .card:last-child'),-1)};
+
+/* ---------- viewer + side by side compare ---------- */
+let vId=null;
+function openViewer(id){
+  vId=id;const i=byId[id],r=R[id],inClean=stack[stack.length-1]==='clean';
+  $('#vWhy').textContent=inClean&&r?r.why:(ALBN[albumOf[id]]||'');
+  $('#vWhen').textContent=dayName(i.d)+' · '+fmtSize(i.s)+(i.f==1?' · מועדפת':'')+(inClean&&protectedItem(i)?' · מוגנת, לא סימנתי':'');
+  const box=$('#vImg'),bot=$('#vBot');
+  if(inClean&&r&&r.fam){const fam=FAM[r.fam].filter(x=>byId[x]),keep=fam.find(x=>R[x].keep),other=id===keep?fam.find(x=>x!==keep):id;
+    box.innerHTML=[other,keep].map(x=>'<figure><img src="'+thumb(x,true)+'" alt=""><figcaption class="'+(x===keep?'':'d')+'">'+(x===keep?'נשארת':CL.sel.has(x)?'לפח':'נשארת גם')+'</figcaption></figure>').join('');
+    bot.innerHTML='<button class="btn soft" id="vSwap">שמור דווקא את זו</button><button class="btn" id="vOk">סגור</button>';
+    $('#vSwap').onclick=()=>{fam.forEach(x=>{delete R[x].keep;R[x].why=r.k==='dup'?'כפולה של תמונה אחרת':'צולמה ברצף · נשארת אחת';if(!protectedItem(byId[x])&&!kept.has(x))CL.sel.add(x)});
+      R[other].keep=1;R[other].why='נשארת · בחרת אותה';CL.sel.delete(other);cGrid.relayout();cFoot();openViewer(other)};
+  }else{
+    box.innerHTML='<figure><img src="'+thumb(id,true)+'" alt=""></figure>';
+    if(inClean){const on=CL.sel.has(id);bot.innerHTML='<button class="btn soft" id="vT">'+(on?'השאר אותה':'סמן לפח')+'</button><button class="btn" id="vOk">סגור</button>';
+      $('#vT').onclick=()=>{cGrid.toggle(id);if(CL.view!=='grid')cFoot();closeViewer()}}
+    else bot.innerHTML='<button class="btn" id="vOk">סגור</button>';
+  }
+  $('#vOk').onclick=closeViewer;$('#viewer').classList.add('on');
+}
+function closeViewer(){$('#viewer').classList.remove('on');$('#vImg').innerHTML=''}
+$('#vClose').onclick=closeViewer;
+
+/* ---------- albums ---------- */
+let AL={k:null,sel:new Set()};
+function albumIds(k){return items.filter(i=>albumOf[i.id]===k).sort((a,b)=>b.d-a.d).map(i=>i.id)}
+const toMove=keys=>items.filter(i=>keys.includes(albumOf[i.id])&&!sortedAlbum(i)).map(i=>({id:i.id,a:ALBN[albumOf[i.id]]}));
+function renderAlbums(){
+  const el=$('#albums'),sorted=items.filter(sortedAlbum);
+  let h='';
+  if(sorted.length)h+='<div class="undo"><div class="grow">'+fmt(sorted.length)+' תמונות כבר מסודרות באלבומים של "סדר לי"</div><button class="link" id="undoBtn">בטל סידור</button></div>';
+  for(const a of ALB){const ids=albumIds(a.k);if(!ids.length)continue;const done=ids.filter(id=>sortedAlbum(byId[id])).length;
+    const pv=ids.slice(0,4);
+    h+='<button class="alb" data-k="'+a.k+'"><span class="mos'+(pv.length<4?' one':'')+'">'+(pv.length<4?pv.slice(0,1):pv).map(id=>'<img loading="lazy" src="'+thumb(id)+'" alt="">').join('')+'</span><span class="grow"><b>'+a.n+'</b><small>'+fmt(ids.length)+(a.k==='video'?' סרטונים':' פריטים')+(done===ids.length?' · כבר בגלריה':done?' · '+fmt(done)+' כבר בגלריה':'')+'</small></span><span class="chev">'+svg('chev')+'</span></button>'}
+  el.innerHTML=h;
+  $('#sGo').disabled=!toMove(ALB.map(a=>a.k)).length;
+  $('#sBanner').textContent=analyzing?'אני עוד לומד את הגלריה ('+pct+'%). בינתיים חלק מהתמונות ב"שונות".':'';
+  const u=$('#undoBtn');if(u)u.onclick=askUndo;
+}
+function openSort(){compute();renderAlbums();openPage('sort')}
+$('#albums').onclick=e=>{const b=e.target.closest('.alb');if(b)openAlbum(b.dataset.k)};
+const aGrid=Grid($('#aGrid'),{kind:'keep',empty:'האלבום ריק',
+  locked:id=>!!sortedAlbum(byId[id]),
+  badge:id=>sortedAlbum(byId[id])?'<span class="kp">כבר בגלריה</span>':'',
+  onChange:()=>aFoot(),onLong:id=>openViewer(id)});
+function openAlbum(k){AL.k=k;const ids=albumIds(k);AL.sel=new Set(ids.filter(id=>!sortedAlbum(byId[id])));
+  $('#aTitle').textContent=ALBN[k];openPage('album');setTimeout(()=>{aGrid.set(ids,AL.sel,false);aFoot()},20)}
+function aFoot(){const n=AL.sel.size,b=$('#aGo');b.disabled=!n;b.textContent=n?'שמור בגלריה · '+fmt(n):'הכל כבר בגלריה'}
+$('#aGo').onclick=()=>{const a=ALBN[AL.k],list=[...AL.sel].map(id=>({id,a}));
+  sheet('לשמור בגלריה?',fmt(list.length)+' פריטים יעברו לאלבום "'+a+'" בתוך התיקייה "סדר לי". שום דבר לא נמחק, ואפשר לבטל אחר כך. אחר כך הטלפון ישאל שוב לאישור.','כן, שמור',()=>doMove(list))};
+$('#sGo').onclick=()=>{
+  const on=new Set(ALB.filter(a=>a.k!=='other').map(a=>a.k));
+  const refresh=()=>{const n=toMove([...on]).length;$('#shYes').textContent=n?'כן, סדר '+fmt(n)+' פריטים':'בחר אלבומים';$('#shYes').disabled=!n};
+  sheet('לשמור את האלבומים בגלריה?','כל אלבום שמסומן יופיע בגלריה, בתוך התיקייה "סדר לי". התמונות רק עוברות מקום, שום דבר לא נמחק. אפשר לבטל אחר כך.','',()=>doMove(toMove([...on])),ch=>{
+    ALB.forEach(a=>{const n=toMove([a.k]).length;if(!n)return;const b=document.createElement('button');b.className='chip'+(on.has(a.k)?' on':'');b.textContent=a.n+' · '+fmt(n);
+      b.onclick=()=>{on.has(a.k)?on.delete(a.k):on.add(a.k);b.classList.toggle('on');refresh()};ch.appendChild(b)})});
+  refresh()};
 
 /* ---------- sheet ---------- */
 let sheetYes=null;
-function sheet(title,text,yes,cls,fn,chips){
-  $('#sTitle').textContent=title;$('#sText').textContent=text;const y=$('#sYes');y.textContent=yes;y.className='btn '+(cls||'');sheetYes=fn;
-  const ch=$('#chips');ch.innerHTML='';ch.hidden=!chips;if(chips)chips(ch);
-  $('#veil').classList.add('on');$('#sheet').classList.add('on');
-}
+function sheet(title,text,yes,fn,chips){
+  $('#shT').textContent=title;$('#shP').textContent=text;const y=$('#shYes');y.textContent=yes;y.disabled=false;sheetYes=fn;
+  const ch=$('#shC');ch.innerHTML='';ch.hidden=!chips;if(chips)chips(ch);
+  $('#veil').classList.add('on');$('#sheet').classList.add('on')}
 const closeSheet=()=>{$('#veil').classList.remove('on');$('#sheet').classList.remove('on')};
-$('#sNo').onclick=closeSheet;$('#veil').onclick=closeSheet;
-$('#sYes').onclick=()=>{const f=sheetYes;closeSheet();if(f)f()};
-
-function toMove(keys){return items.filter(i=>keys.includes(catOf[i.id])&&!sortedAlbum(i)).map(i=>({id:i.id,a:CATS.find(c=>c.k===catOf[i.id]).n}))}
-function askAllMove(){
-  const on=new Set(CATS.filter(c=>c.k!=='other').map(c=>c.k));
-  const refresh=()=>{const n=toMove([...on]).length;$('#sYes').textContent=n?'כן, סדר '+fmt(n)+' פריטים':'בחר תיקיות';$('#sYes').disabled=!n};
-  sheet('לשמור את התיקיות בגלריה?','כל תיקייה שתסמן תופיע בגלריה שלך, בתוך התיקייה "סדר לי". התמונות רק עוברות מקום, שום דבר לא נמחק. אחר כך הטלפון ישאל אותך שוב לאישור.','', 'teal',()=>doMove(toMove([...on])),ch=>{
-    CATS.forEach(c=>{const n=tot[CATS.indexOf(c)];if(!n)return;const b=document.createElement('button');b.className='chip'+(on.has(c.k)?' on':'');b.style.setProperty('--c',c.c);b.textContent=c.n+' · '+fmt(n);
-      b.onclick=()=>{on.has(c.k)?on.delete(c.k):on.add(c.k);b.classList.toggle('on');refresh()};ch.appendChild(b)})});
-  refresh();
-}
-function askMove(list,title,text){sheet(title,text+' אחר כך הטלפון ישאל אותך שוב לאישור.','כן, סדר','teal',()=>doMove(list))}
+$('#shNo').onclick=closeSheet;$('#veil').onclick=closeSheet;
+$('#shYes').onclick=()=>{const f=sheetYes;closeSheet();if(f)f()};
 function askTrash(ids){
-  let s=0;ids.forEach(id=>s+=byId[id]?byId[id].s:0);
-  sheet('להעביר לפח?',fmt(ids.length)+' פריטים, '+fmtSize(s)+'. הם עוברים לפח של הטלפון, ואפשר לשחזר אותם משם במשך 30 יום. אחר כך הטלפון ישאל אותך שוב לאישור.','כן, להעביר לפח','red',()=>doTrash(ids));
+  if(!ids.length)return;let s=0,fav=0;ids.forEach(id=>{s+=byId[id].s;if(byId[id].f==1)fav++});
+  sheet('להעביר לפח?',fmt(ids.length)+' פריטים, '+fmtSize(s)+'. הם עוברים לפח של הטלפון, ואפשר לשחזר משם במשך 30 יום.'+(fav?' שים לב: '+fmt(fav)+' מהן מועדפות.':'')+' אחר כך הטלפון ישאל שוב לאישור.','כן, להעביר לפח',()=>doTrash(ids))}
+function askUndo(){
+  const list=items.filter(sortedAlbum).map(i=>({id:i.id,to:moved[i.id]||guessHome(i)}));
+  sheet('לבטל את הסידור?',fmt(list.length)+' תמונות יחזרו למקום שבו היו לפני הסידור, והאלבומים של "סדר לי" יתרוקנו. שום דבר לא נמחק. אחר כך הטלפון ישאל שוב לאישור.','כן, החזר הכל',()=>doUndo(list))}
+function guessHome(i){if(isShot(i))return 'Pictures/Screenshots/';if(/-WA\d+/.test(i.n))return i.v?'Movies/WhatsApp Video/':'Pictures/WhatsApp Images/';return 'DCIM/Camera/'}
+
+/* ---------- move / undo / trash (always through the phone's own approval) ---------- */
+const CH=500;let Q=[],qDone=0,qKind='',trashDone=[];
+function chunks(a){const r=[];for(let i=0;i<a.length;i+=CH)r.push(a.slice(i,i+CH));return r}
+function doMove(list){if(!list.length)return;Q=chunks(list);qDone=0;qKind='move';nextQ()}
+function doUndo(list){if(!list.length)return;Q=chunks(list);qDone=0;qKind='undo';nextQ()}
+function doTrash(ids){Q=chunks(ids);trashDone=[];qKind='trash';nextQ()}
+function nextQ(){const c=Q[0];if(!c){afterQ();return}
+  if(qKind==='move')Android.move(JSON.stringify(c));else if(qKind==='undo')Android.undoMove(JSON.stringify(c));else Android.trash(JSON.stringify(c))}
+window.onMoved=(ok,n)=>{const c=Q.shift();
+  if(!ok){Q=[];toast(qDone?'סידרתי '+fmt(qDone)+'. את השאר ביטלת.':'בוטל. שום דבר לא זז.');if(qDone)afterQ(true);return}
+  (c||[]).forEach(x=>{const it=byId[x.id];if(it){if(!moved[x.id])moved[x.id]=it.p;it.p='Pictures/סדר לי/'+x.a+'/'}});qDone+=n;nextQ()};
+window.onUndone=(ok,done)=>{Q.shift();
+  if(!ok){Q=[];toast(qDone?'החזרתי '+fmt(qDone)+'. את השאר ביטלת.':'בוטל. שום דבר לא זז.');if(qDone)afterQ(true);return}
+  (done||[]).forEach(x=>{const it=byId[x.id];if(it)it.p=x.p;delete moved[x.id]});qDone+=(done||[]).length;nextQ()};
+window.onTrashed=(ok,ids)=>{Q.shift();
+  if(!ok){Q=[];if(trashDone.length)afterQ();else toast('בוטל. שום דבר לא נמחק.');return}
+  trashDone=trashDone.concat(ids);nextQ()};
+function afterQ(quiet){
+  haptic();
+  if(qKind==='trash'){
+    const gone=new Set(trashDone);let s=0;gone.forEach(id=>{if(byId[id])s+=byId[id].s});
+    items=items.filter(i=>!gone.has(i.id));gone.forEach(id=>{delete byId[id];CL.sel.delete(id)});
+    saved+=s;store.set('saved',saved);tiles.stale=1;
+    toast('פינית '+fmtSize(s)+'. אפשר לשחזר מהפח של הטלפון במשך 30 יום.',4500);
+    compute();if(stack.includes('clean')){cChips();cShow(true)}
+  }else{
+    if(!quiet)toast(qKind==='move'?'סידרתי '+fmt(qDone)+' פריטים. הם בגלריה, בתיקייה "סדר לי".':'החזרתי '+fmt(qDone)+' פריטים למקום המקורי.',4500);
+    compute();if(stack[stack.length-1]==='album')closePage();if(stack.includes('sort'))renderAlbums();
+  }
 }
 
-/* ---------- moving & trash (through the phone's own approval) ---------- */
-let moveQ=[],moveDone=0,trashQ=[],trashDone=[];
-const CH=1000;
-function doMove(list){moveQ=[];for(let i=0;i<list.length;i+=CH)moveQ.push(list.slice(i,i+CH));moveDone=0;nextMove()}
-function nextMove(){const c=moveQ.shift();if(!c){afterMove();return}c.forEach(x=>(x.pend=1));window._mv=c;Android.move(JSON.stringify(c.map(x=>({id:x.id,a:x.a}))))}
-window.onMoved=(ok,n)=>{
-  if(!ok){moveQ=[];toast(moveDone?'סידרתי '+fmt(moveDone)+'. את השאר ביטלת.':'בוטל. שום דבר לא זז.');if(moveDone)afterMove(true);return}
-  (window._mv||[]).forEach(x=>{const it=byId[x.id];if(it)it.p='Pictures/סדר לי/'+x.a+'/'});moveDone+=n;nextMove();
-};
-function afterMove(quiet){
-  if(!quiet)toast('סידרתי '+fmt(moveDone)+' פריטים. תמצא אותם בגלריה, בתיקייה "סדר לי".',4500);
-  confetti();haptic();if(gp)closeGrid();
-  if(mode==='sort'&&finished)$('#bMain').disabled=!toMove(CATS.map(c=>c.k)).length;
-}
-function doTrash(ids){trashQ=[];for(let i=0;i<ids.length;i+=CH)trashQ.push(ids.slice(i,i+CH));trashDone=[];nextTrash()}
-function nextTrash(){const c=trashQ.shift();if(!c){afterTrash();return}Android.trash(JSON.stringify(c))}
-window.onTrashed=(ok,ids)=>{
-  if(!ok){trashQ=[];if(trashDone.length)afterTrash();else toast('בוטל. שום דבר לא נמחק.');return}
-  trashDone=trashDone.concat(ids);nextTrash();
-};
-function afterTrash(){
-  const gone=new Set(trashDone);let s=0;gone.forEach(id=>{if(byId[id])s+=byId[id].s});
-  items=items.filter(i=>!gone.has(i.id));gone.forEach(id=>delete byId[id]);
-  saved+=s;store.set('saved',saved);savedPill();
-  computeGroups();if(gp)closeGrid();
-  toast('פינית '+fmtSize(s)+'. אפשר לשחזר מהפח של הטלפון במשך 30 יום.',4500);confetti();haptic();
-  if(mode==='clean'&&finished){GROUPS.forEach((g,i)=>{const G=groups[g.k];setNum(i,G.sel.size);defs[i].el.querySelector('.z').textContent=G.size?fmtSize(G.size):'-';defs[i].el.classList.toggle('empty',!G.sel.size)});
-    tot=GROUPS.map(g=>groups[g.k].sel.size);msg(fmtSize(groups.all.size),'נשאר לפנות מ-'+fmt(groups.all.sel.size)+' פריטים','כבר פינית '+fmtSize(saved));$('#bMain').disabled=!groups.all.sel.size}
-}
+/* ---------- back button ---------- */
+window.goBack=()=>{
+  if($('#viewer').classList.contains('on')){closeViewer();return true}
+  if($('#sheet').classList.contains('on')){closeSheet();return true}
+  if(stack.length){closePage();return true}
+  return false};
 
 /* ---------- start ---------- */
-$('#bSort').onclick=()=>{if(mode==='perm'){Android.requestPermission();return}run('sort')};
-$('#bClean').onclick=()=>run('clean');
-$('#bMain').onclick=()=>{if(mode==='sort')askAllMove();else openGrid('clean',GROUPS[5])};
-$('#back').onclick=()=>{if(!busy)showHome()};
-window.goBack=()=>{
-  if($('#viewer').classList.contains('on')){$('#viewer').classList.remove('on');return true}
-  if($('#sheet').classList.contains('on')){closeSheet();return true}
-  if(gp){closeGrid();return true}
-  if(mode==='sort'||mode==='clean'){if(!busy)showHome();return true}
-  return false;
-};
-window.onPermission=ok=>{if(ok)begin();else showPerm(true)};
-window.onAnalyzed=(b,done,total)=>{b.forEach(r=>AN[r.id]=r);$('#pill').textContent='לומד את הגלריה '+Math.floor(done*100/total)+'%'};
+$('#permBtn').onclick=()=>Android.requestPermission();
+$('#goClean').onclick=()=>{haptic();openClean()};
+$('#goSort').onclick=()=>{haptic();openSort()};
+window.onPermission=ok=>{if(ok)begin();else{$('#permNo').hidden=false}};
+let lastHome=0;
+window.onAnalyzed=(b,done,total)=>{b.forEach(r=>AN[r.id]=r);pct=Math.floor(done*100/total);
+  const now=performance.now();if(now-lastHome>1500&&!stack.length){lastHome=now;compute();showHome()}
+  else if(!stack.length)$('#pill').textContent='לומד '+pct+'%';
+  if(stack.includes('clean'))cBanner()};
 window.onAnalyzeDone=()=>{
-  analyzing=false;ready=true;computeGroups();$('#pill').textContent='';
-  if(mode==='home'){showHome();toast('מוכן. אפשר לסדר או לפנות מקום.');haptic()}
-};
+  analyzing=false;ready=true;compute();
+  if(!stack.length){showHome();toast('סיימתי ללמוד את הגלריה.')}
+  if(stack.includes('clean')){cBanner();for(const id in R)if(isPre(+id)&&!CL.sel.has(+id))CL.sel.add(+id);cChips();if(CL.view==='grid')cShow(true);else cFoot()}
+  if(stack.includes('sort'))renderAlbums()};
 function begin(){
   try{items=JSON.parse(Android.scan())}catch(e){items=[]}
-  byId={};items.forEach(i=>byId[i.id]=i);mode='home';ready=false;
-  showHome();
+  try{moved=JSON.parse(Android.moved?Android.moved():'{}')}catch(e){moved={}}
+  byId={};items.forEach(i=>byId[i.id]=i);ready=false;compute();showHome();
   const imgIds=items.filter(i=>!i.v).map(i=>i.id);
-  if(imgIds.length){analyzing=true;$('#pill').textContent='לומד את הגלריה 0%';Android.analyze(JSON.stringify(imgIds))}
-  else{ready=true;computeGroups();showHome()}
+  if(imgIds.length){analyzing=true;pct=0;Android.analyze(JSON.stringify(imgIds))}else{ready=true;compute();showHome()}
 }
 requestAnimationFrame(frame);
-if(Android.hasPermission())begin();else showPerm(false);
+if(Android.hasPermission())begin();else{$('#perm').hidden=false}
 </script>
 </body>
 </html>
