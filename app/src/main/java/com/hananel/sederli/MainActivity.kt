@@ -2,15 +2,21 @@ package com.hananel.sederli
 
 import android.Manifest
 import android.app.Activity
+import android.content.ClipboardManager
 import android.content.ContentUris
 import android.content.ContentValues
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.os.StatFs
 import android.provider.MediaStore
+import android.provider.Settings
+import android.util.Base64
 import android.util.Size
 import android.view.HapticFeedbackConstants
 import android.webkit.JavascriptInterface
@@ -33,40 +39,54 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.KeyFactory
+import java.security.MessageDigest
+import java.security.Signature
+import java.security.spec.X509EncodedKeySpec
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var web: WebView
-    private val io = Executors.newSingleThreadExecutor()
-    private val videos = HashSet<Long>()
+    private val io = Executors.newSingleThreadExecutor()      // long analysis
+    private val work = Executors.newSingleThreadExecutor()    // moves, undo, lists
+    private val net = Executors.newSingleThreadExecutor()     // update check
+    val videos: MutableSet<Long> = java.util.Collections.synchronizedSet(HashSet<Long>())
     private val cancel = AtomicBoolean(false)
-    @Volatile private var pendingMove: List<Pair<Long, String>>? = null
-    @Volatile private var pendingTrash: List<Long>? = null
-    @Volatile private var pendingUndo: List<Pair<Long, String>>? = null
     private val movesLock = Any()
+    private lateinit var compressor: Compressor
+
+    // the system approval that is waiting: kind + its data
+    @Volatile private var pendingKind: String? = null
+    @Volatile private var pendingData: Any? = null
 
     private val permLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             js("onPermission(${hasPerm()})")
         }
 
+    private val notifLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+            js("onNotif($ok)")
+        }
+
     private val senderLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
             val ok = r.resultCode == Activity.RESULT_OK
-            val trash = pendingTrash
-            val move = pendingMove
-            val undo = pendingUndo
-            pendingTrash = null
-            pendingMove = null
-            pendingUndo = null
-            if (trash != null) {
-                js("onTrashed($ok, ${JSONArray(trash)})")
-            } else if (move != null) {
-                if (ok) io.execute { doMove(move) } else js("onMoved(false, 0)")
-            } else if (undo != null) {
-                if (ok) io.execute { doUndo(undo) } else js("onUndone(false, [])")
+            val kind = pendingKind
+            val data = pendingData
+            pendingKind = null
+            pendingData = null
+            @Suppress("UNCHECKED_CAST")
+            when (kind) {
+                "trash" -> js("onTrashed($ok, ${JSONArray(data as List<Long>)})")
+                "restore" -> js("onRestored($ok, ${JSONArray(data as List<Long>)})")
+                "purge" -> js("onPurged($ok, ${JSONArray(data as List<Long>)})")
+                "move" -> if (ok) work.execute { doMove(data as List<Pair<Long, String>>) } else js("onMoved(false, 0)")
+                "undo" -> if (ok) work.execute { doUndo(data as List<Pair<Long, String>>) } else js("onUndone(false, [])")
             }
         }
 
@@ -76,6 +96,7 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = Color.parseColor("#F7F1EA")
         @Suppress("DEPRECATION")
         window.navigationBarColor = Color.parseColor("#F7F1EA")
+        compressor = Compressor(this)
         web = WebView(this)
         setContentView(web)
 
@@ -86,6 +107,7 @@ class MainActivity : ComponentActivity() {
 
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
+        web.settings.textZoom = prefs().getInt("zoom", 100)
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)
@@ -100,9 +122,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         })
+        ScanWorker.schedule(this)
     }
 
-    private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+    fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+    fun prefs() = getSharedPreferences("s", MODE_PRIVATE)
 
     private fun perms(): Array<String> =
         if (Build.VERSION.SDK_INT >= 33)
@@ -112,13 +136,57 @@ class MainActivity : ComponentActivity() {
     private fun hasPerm(): Boolean =
         ContextCompat.checkSelfPermission(this, perms()[0]) == PackageManager.PERMISSION_GRANTED
 
-    private fun uriOf(id: Long): Uri = ContentUris.withAppendedId(
+    fun uriOf(id: Long): Uri = ContentUris.withAppendedId(
         if (id in videos) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
         else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id
     )
 
     private fun soft(b: Bitmap): Bitmap =
         if (b.config == Bitmap.Config.HARDWARE) b.copy(Bitmap.Config.ARGB_8888, false) else b
+
+    private fun launch(kind: String, data: Any, pi: android.app.PendingIntent) {
+        pendingKind = kind
+        pendingData = data
+        runOnUiThread { senderLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build()) }
+    }
+
+    // ---------- personal activation code ----------
+    private val pubKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElb59e+ze2782Tib9ZGmBAf6QDwEFHeWHlPuQ6+g/CwXv6h5cw1iqcIctZHPuBgBmeUAJbtWZmWUCFZIwvObmwg=="
+
+    private fun deviceShort(): String {
+        val aid = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "none"
+        val h = MessageDigest.getInstance("SHA-256").digest("sederli:$aid".toByteArray(Charsets.UTF_8))
+        val al = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        return (0 until 6).map { al[(h[it].toInt() and 0xff) % 32] }.joinToString("")
+    }
+
+    private fun der(raw: ByteArray): ByteArray {
+        fun int(b: ByteArray): ByteArray {
+            var i = 0
+            while (i < b.size - 1 && b[i] == 0.toByte()) i++
+            val t = b.copyOfRange(i, b.size)
+            return if (t[0].toInt() and 0x80 != 0) byteArrayOf(0) + t else t
+        }
+        val r = int(raw.copyOfRange(0, 32))
+        val s = int(raw.copyOfRange(32, 64))
+        val body = byteArrayOf(2, r.size.toByte()) + r + byteArrayOf(2, s.size.toByte()) + s
+        return byteArrayOf(0x30, body.size.toByte()) + body
+    }
+
+    private fun verify(code: String): String? = try {
+        val clean = code.trim().replace(Regex("\\s"), "").replace('+', '-').replace('/', '_').trimEnd('=')
+        val raw = Base64.decode(clean, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+        val n = raw[0].toInt() and 0xff
+        val name = String(raw, 1, n, Charsets.UTF_8)
+        val sig = raw.copyOfRange(1 + n, 1 + n + 64)
+        val pub = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(Base64.decode(pubKey, Base64.DEFAULT)))
+        val s = Signature.getInstance("SHA256withECDSA")
+        s.initVerify(pub)
+        s.update("SEDERLI|${deviceShort()}|$name".toByteArray(Charsets.UTF_8))
+        if (s.verify(der(sig))) name else null
+    } catch (e: Exception) {
+        null
+    }
 
     // ---------- thumbnails ----------
     private fun thumb(path: String): WebResourceResponse? = try {
@@ -278,9 +346,7 @@ class MainActivity : ComponentActivity() {
         }
         if (list.isEmpty()) { js("onMoved(true, 0)"); return }
         try {
-            val pi = MediaStore.createWriteRequest(contentResolver, list.map { uriOf(it.first) })
-            pendingMove = list
-            runOnUiThread { senderLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build()) }
+            launch("move", list, MediaStore.createWriteRequest(contentResolver, list.map { uriOf(it.first) }))
         } catch (e: Exception) {
             js("onMoved(false, 0)")
         }
@@ -310,15 +376,8 @@ class MainActivity : ComponentActivity() {
                 val cur = currentPath(id)
                 if (cur != null && !cur.contains("סדר לי/")) moves.put(key, cur)
             }
-            try {
-                val cv = ContentValues().apply {
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/סדר לי/$album/")
-                }
-                if (contentResolver.update(uriOf(id), cv, null, null) > 0) ok++
-                else if (!had) moves.remove(key)
-            } catch (e: Exception) {
-                if (!had) moves.remove(key)
-            }
+            if (setPath(id, "Pictures/סדר לי/$album/")) ok++
+            else if (!had) moves.remove(key)
         }
         saveMoves(moves)
         js("onMoved(true, $ok)")
@@ -334,9 +393,7 @@ class MainActivity : ComponentActivity() {
         }
         if (list.isEmpty()) { js("onUndone(true, [])"); return }
         try {
-            val pi = MediaStore.createWriteRequest(contentResolver, list.map { uriOf(it.first) })
-            pendingUndo = list
-            runOnUiThread { senderLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build()) }
+            launch("undo", list, MediaStore.createWriteRequest(contentResolver, list.map { uriOf(it.first) }))
         } catch (e: Exception) {
             js("onUndone(false, [])")
         }
@@ -368,18 +425,81 @@ class MainActivity : ComponentActivity() {
         js("onUndone(true, $done)")
     }
 
-    // ---------- trash (system asks the user first, 30 days to restore) ----------
-    private fun requestTrash(json: String) {
+    // ---------- trash, restore, empty (system asks the user first) ----------
+    private fun ids(json: String): List<Long> {
         val arr = JSONArray(json)
-        val ids = (0 until arr.length()).map { arr.getLong(it) }
-        if (ids.isEmpty()) return
+        return (0 until arr.length()).map { arr.getLong(it) }
+    }
+
+    private fun requestTrash(json: String, value: Boolean, kind: String, cb: String) {
+        val list = ids(json)
+        if (list.isEmpty()) return
         try {
-            val pi = MediaStore.createTrashRequest(contentResolver, ids.map { uriOf(it) }, true)
-            pendingTrash = ids
-            runOnUiThread { senderLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build()) }
+            launch(kind, list, MediaStore.createTrashRequest(contentResolver, list.map { uriOf(it) }, value))
         } catch (e: Exception) {
-            js("onTrashed(false, [])")
+            js("$cb(false, [])")
         }
+    }
+
+    private fun requestPurge(json: String) {
+        val list = ids(json)
+        if (list.isEmpty()) return
+        try {
+            launch("purge", list, MediaStore.createDeleteRequest(contentResolver, list.map { uriOf(it) }))
+        } catch (e: Exception) {
+            js("onPurged(false, [])")
+        }
+    }
+
+    // everything that is in the phone's trash right now
+    private fun trashed(): String {
+        val arr = JSONArray()
+        for (vid in listOf(false, true)) {
+            val col = if (vid) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            val args = Bundle().apply {
+                putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_ONLY)
+                putString(android.content.ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${MediaStore.MediaColumns.DATE_EXPIRES} DESC")
+            }
+            val proj = arrayOf(
+                MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE,
+                MediaStore.MediaColumns.DATE_TAKEN, MediaStore.MediaColumns.DATE_EXPIRES, MediaStore.MediaColumns.DURATION
+            )
+            try {
+                contentResolver.query(col, proj, args, null)?.use { c ->
+                    while (c.moveToNext()) {
+                        val id = c.getLong(0)
+                        if (vid) videos.add(id)
+                        arr.put(JSONObject().put("id", id).put("v", if (vid) 1 else 0).put("n", c.getString(1) ?: "")
+                            .put("s", c.getLong(2)).put("d", c.getLong(3)).put("x", c.getLong(4) * 1000)
+                            .put("du", if (c.isNull(5)) 0 else c.getLong(5)))
+                    }
+                }
+            } catch (e: Exception) { }
+        }
+        return arr.toString()
+    }
+
+    // ---------- updates ----------
+    private fun checkUpdate() = net.execute {
+        try {
+            val c = URL("https://github.com/ANANEL8351/seder-li/releases/latest").openConnection() as HttpURLConnection
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 8000
+            c.readTimeout = 8000
+            val loc = c.getHeaderField("Location") ?: ""
+            c.disconnect()
+            val n = Regex("/tag/v(\\d+)").find(loc)?.groupValues?.get(1)?.toInt() ?: 0
+            js("onUpdate($n)")
+        } catch (e: Exception) {
+            js("onUpdate(0)")
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun versionInfo(): String {
+        val pi = packageManager.getPackageInfo(packageName, 0)
+        return JSONObject().put("code", pi.versionCode).put("name", pi.versionName).toString()
     }
 
     inner class Bridge {
@@ -389,11 +509,70 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun analyze(ids: String) { io.execute { this@MainActivity.analyze(ids) } }
         @JavascriptInterface fun stop() { cancel.set(true) }
         @JavascriptInterface fun move(json: String) { requestMove(json) }
-        @JavascriptInterface fun trash(json: String) { requestTrash(json) }
         @JavascriptInterface fun moved(): String = loadMoves().toString()
         @JavascriptInterface fun undoMove(json: String) { requestUndo(json) }
+        @JavascriptInterface fun trash(json: String) { requestTrash(json, true, "trash", "onTrashed") }
+        @JavascriptInterface fun restore(json: String) { requestTrash(json, false, "restore", "onRestored") }
+        @JavascriptInterface fun purge(json: String) { requestPurge(json) }
+        @JavascriptInterface fun trashed(): String = this@MainActivity.trashed()
         @JavascriptInterface fun haptic() {
             runOnUiThread { web.performHapticFeedback(HapticFeedbackConstants.CONFIRM) }
+        }
+        // phone storage
+        @JavascriptInterface fun storage(): String {
+            val s = StatFs(Environment.getDataDirectory().path)
+            return JSONObject().put("total", s.totalBytes).put("free", s.availableBytes).toString()
+        }
+        // activation
+        @JavascriptInterface fun deviceId(): String = deviceShort()
+        @JavascriptInterface fun activation(): String = verify(prefs().getString("code", "") ?: "") ?: ""
+        @JavascriptInterface fun activate(code: String): String {
+            val name = verify(code) ?: return ""
+            prefs().edit().putString("code", code.trim()).apply()
+            return name
+        }
+        @JavascriptInterface fun paste() {
+            runOnUiThread {
+                val cm = getSystemService(ClipboardManager::class.java)
+                val t = try { cm?.primaryClip?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: "" } catch (e: Exception) { "" }
+                web.evaluateJavascript("onPaste(${JSONObject.quote(t)})", null)
+            }
+        }
+        @JavascriptInterface fun share(text: String) {
+            runOnUiThread {
+                val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                startActivity(Intent.createChooser(i, null))
+            }
+        }
+        // settings
+        @JavascriptInterface fun setZoom(pct: Int) {
+            prefs().edit().putInt("zoom", pct).apply()
+            runOnUiThread { web.settings.textZoom = pct }
+        }
+        @JavascriptInterface fun remind(): Boolean = prefs().getBoolean("remind", true)
+        @JavascriptInterface fun setRemind(on: Boolean) { prefs().edit().putBoolean("remind", on).apply() }
+        @JavascriptInterface fun canNotify(): Boolean =
+            Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        @JavascriptInterface fun askNotify() {
+            if (Build.VERSION.SDK_INT >= 33) runOnUiThread { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+            else js("onNotif(true)")
+        }
+        // updates
+        @JavascriptInterface fun version(): String = versionInfo()
+        @JavascriptInterface fun checkUpdate() { this@MainActivity.checkUpdate() }
+        @JavascriptInterface fun openUrl(url: String) {
+            runOnUiThread { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { } }
+        }
+        // videos
+        @JavascriptInterface fun compress(json: String) { runOnUiThread { compressor.run(ids(json)) } }
+        @JavascriptInterface fun cancelCompress() { compressor.cancel() }
+        @JavascriptInterface fun play(id: Long) {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uriOf(id), "video/*")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                } catch (e: Exception) { }
+            }
         }
     }
 }

@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -15,6 +15,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Signing key (created once)
+        if: github.ref == 'refs/heads/main'
         run: |
           if [ ! -f app/release.p12 ]; then
             keytool -genkeypair -alias sederli -keyalg RSA -keysize 2048 -validity 10000 \
@@ -31,7 +32,8 @@ jobs:
           gradle-version: "8.7"
       - run: gradle :app:assembleRelease --no-daemon --stacktrace
       - run: cp app/build/outputs/apk/release/app-release.apk seder-li.apk
-      - uses: softprops/action-gh-release@v2
+      - if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: "סדר לי ${{ github.run_number }}"
